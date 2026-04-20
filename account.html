@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HITX | My Account</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0a0e17;--bg2:#111827;--card:#151c2c;--header:#0d1220;
+  --border:#1e2a3a;--row-hover:#1a2236;
+  --t1:#e5e7eb;--t2:#9ca3af;--t3:#6b7280;
+  --green:#10b981;--green-bg:rgba(16,185,129,.1);
+  --red:#ef4444;--red-bg:rgba(239,68,68,.1);
+  --blue:#3b82f6;--blue-bg:rgba(59,130,246,.1);
+  --amber:#f59e0b;--amber-bg:rgba(245,158,11,.1);
+  --purple:#8b5cf6;--cyan:#06b6d4;
+}
+body{font-family:'Inter',-apple-system,sans-serif;background:var(--bg);color:var(--t1);min-height:100vh}
+a{color:inherit;text-decoration:none}
+.mono{font-family:'JetBrains Mono',monospace}
+
+/* Nav */
+.nav{display:flex;align-items:center;justify-content:space-between;padding:12px 24px;background:var(--bg2);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:99}
+.nav-logo{display:flex;align-items:center;gap:10px}
+.nav-logo svg{width:28px;height:28px}
+.nav-logo .brand{font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:700;letter-spacing:2px;background:linear-gradient(135deg,var(--green),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.nav-logo .sub{font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:1.5px}
+.nav-links{display:flex;gap:4px}
+.nav-links a{color:var(--t2);font-size:13px;font-weight:500;padding:6px 14px;border-radius:6px;transition:.2s}
+.nav-links a:hover,.nav-links a.active{color:var(--t1);background:var(--card)}
+
+/* Layout */
+.container{max-width:1200px;margin:0 auto;padding:24px}
+.page-layout{display:grid;grid-template-columns:240px 1fr;gap:24px}
+.tag{display:inline-block;padding:3px 10px;border-radius:4px;font-size:11px;font-weight:600}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:24px}
+.card-hd{font-size:13px;font-weight:700;color:var(--t1);margin-bottom:20px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.btn{padding:8px 20px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;transition:.2s;border:none;font-family:inherit}
+.btn-g{background:var(--green);color:#fff}.btn-g:hover{background:#059669}
+.btn-r{background:var(--red);color:#fff}.btn-r:hover{background:#dc2626}
+.btn-b{background:var(--blue);color:#fff}.btn-b:hover{background:#2563eb}
+.btn-o{background:none;border:1px solid var(--border);color:var(--t2)}.btn-o:hover{border-color:var(--green);color:var(--green)}
+.btn-sm{padding:6px 14px;font-size:12px}
+
+/* Sidebar */
+.sidebar{position:sticky;top:80px;align-self:start}
+.sidebar-profile{text-align:center;padding:24px;background:var(--card);border:1px solid var(--border);border-radius:12px;margin-bottom:16px}
+.sidebar-avatar{width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--green),var(--cyan));display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;color:#fff;margin:0 auto 12px}
+.sidebar-name{font-size:16px;font-weight:700}
+.sidebar-email{font-size:12px;color:var(--t3);margin-top:2px}
+.sidebar-member{font-size:11px;color:var(--t3);margin-top:8px}
+.sidebar-badges{display:flex;gap:4px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+
+.sidebar-nav{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.sidebar-nav a{display:flex;align-items:center;gap:10px;padding:12px 16px;font-size:13px;font-weight:500;color:var(--t2);border-bottom:1px solid var(--border);transition:.2s;cursor:pointer}
+.sidebar-nav a:last-child{border-bottom:none}
+.sidebar-nav a:hover{background:var(--row-hover);color:var(--t1)}
+.sidebar-nav a.active{background:var(--row-hover);color:var(--green);border-left:3px solid var(--green)}
+.sidebar-nav a .icon{font-size:16px;width:20px;text-align:center}
+
+/* Form elements */
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.form-row.full{grid-template-columns:1fr}
+.form-group{display:flex;flex-direction:column;gap:4px}
+.form-label{font-size:11px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.5px}
+.form-input{padding:10px 12px;font-family:'Inter',sans-serif;font-size:14px;color:var(--t1);background:var(--bg);border:1px solid var(--border);border-radius:8px;outline:none;transition:.2s}
+.form-input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(6,182,212,.12)}
+.form-input::placeholder{color:var(--t3)}
+.form-input:disabled{opacity:.5;cursor:not-allowed}
+select.form-input{cursor:pointer}
+.form-hint{font-size:11px;color:var(--t3);margin-top:2px}
+
+/* Section */
+.section{display:none}
+.section.active{display:block}
+.section-title{font-size:22px;font-weight:800;margin-bottom:4px}
+.section-subtitle{font-size:13px;color:var(--t3);margin-bottom:24px}
+
+/* Balance card */
+.balance-cards{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:24px}
+.bal-card{background:var(--header);border:1px solid var(--border);border-radius:10px;padding:16px;position:relative;overflow:hidden}
+.bal-card::after{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:10px 10px 0 0}
+.bal-card.green::after{background:var(--green)}
+.bal-card.blue::after{background:var(--blue)}
+.bal-card.purple::after{background:var(--purple)}
+.bal-label{font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.bal-val{font-family:'JetBrains Mono',monospace;font-size:24px;font-weight:800}
+
+/* Transaction history */
+.tx-row{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--border)}
+.tx-row:last-child{border-bottom:none}
+.tx-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.tx-info{flex:1}
+.tx-title{font-size:13px;font-weight:600}
+.tx-meta{font-size:11px;color:var(--t3);margin-top:1px}
+.tx-amount{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700}
+
+/* Toggle switch */
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border)}
+.toggle-row:last-child{border-bottom:none}
+.toggle-info{flex:1}
+.toggle-title{font-size:13px;font-weight:600}
+.toggle-desc{font-size:11px;color:var(--t3);margin-top:2px}
+.toggle{position:relative;width:44px;height:24px;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0}
+.toggle-slider{position:absolute;inset:0;background:var(--border);border-radius:12px;cursor:pointer;transition:.3s}
+.toggle-slider::before{content:'';position:absolute;width:18px;height:18px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.3s}
+.toggle input:checked+.toggle-slider{background:var(--green)}
+.toggle input:checked+.toggle-slider::before{transform:translateX(20px)}
+
+/* Payment method cards */
+.pm-card{display:flex;align-items:center;gap:14px;padding:14px;background:var(--header);border:1px solid var(--border);border-radius:10px;margin-bottom:10px}
+.pm-icon{width:44px;height:30px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#fff;flex-shrink:0}
+.pm-info{flex:1}
+.pm-name{font-size:13px;font-weight:600}
+.pm-detail{font-size:11px;color:var(--t3);margin-top:1px;font-family:'JetBrains Mono',monospace}
+.pm-default{font-size:10px;color:var(--green);font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+
+/* Footer */
+.footer{padding:20px 24px;background:var(--header);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;margin-top:40px}
+.footer span{font-size:11px;color:var(--t3)}
+.footer a{color:var(--green);text-decoration:none;font-weight:600}
+
+@media(max-width:768px){.page-layout{grid-template-columns:1fr}.sidebar{position:static}.form-row{grid-template-columns:1fr}.balance-cards{grid-template-columns:1fr}.nav-links{display:none}}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-logo">
+    <svg viewBox="0 0 28 28" fill="none"><rect width="28" height="28" rx="6" fill="url(#ng)"/><path d="M7 18L11 10L15 14L19 8L22 12" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><defs><linearGradient id="ng" x1="0" y1="0" x2="28" y2="28"><stop stop-color="#10b981"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs></svg>
+    <div><div class="brand">HITX</div><div class="sub">Song Rights Exchange</div></div>
+  </div>
+  <div class="nav-links">
+    <a href="home.html">Home</a>
+    <a href="index.html">Market</a>
+    <a href="#">Watchlist</a>
+    <a href="portfolio.html">Portfolio</a>
+    <a href="#">Analytics</a>
+    <a href="copyright.html">Copyright</a>
+    <a href="account.html" class="active">My Account</a>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px">
+    <span style="font-size:12px;color:var(--t2)">Welcome,</span>
+    <span style="font-size:13px;font-weight:600;color:var(--t1)">Franka Stein</span>
+    <div style="width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--green),var(--cyan));display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff">FS</div>
+  </div>
+</nav>
+
+<div class="container">
+  <div class="page-layout">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div class="sidebar-profile">
+        <div class="sidebar-avatar">FS</div>
+        <div class="sidebar-name">Franka Stein</div>
+        <div class="sidebar-email">franka@hitx.io</div>
+        <div class="sidebar-member">Member since Mar 2026</div>
+        <div class="sidebar-badges">
+          <span class="tag" style="background:var(--green-bg);color:var(--green)">Verified</span>
+          <span class="tag" style="background:var(--blue-bg);color:var(--blue)">Pro Buyer</span>
+        </div>
+      </div>
+      <div class="sidebar-nav">
+        <a class="active" onclick="showSection('personal')"><span class="icon">👤</span> Personal Info</a>
+        <a onclick="showSection('security')"><span class="icon">🔒</span> Security</a>
+        <a onclick="showSection('wallet')"><span class="icon">💰</span> Wallet & Funds</a>
+        <a onclick="showSection('payment')"><span class="icon">💳</span> Payment Methods</a>
+        <a onclick="showSection('withdraw')"><span class="icon">🏦</span> Withdraw Funds</a>
+        <a onclick="showSection('notifications')"><span class="icon">🔔</span> Notifications</a>
+        <a onclick="showSection('verification')"><span class="icon">✅</span> Verification</a>
+        <a onclick="showSection('tax')"><span class="icon">📄</span> Tax Documents</a>
+        <a onclick="showSection('preferences')"><span class="icon">⚙️</span> Preferences</a>
+        <a style="color:var(--red)" onclick="alert('Logged out! (Demo)')"><span class="icon">🚪</span> Log Out</a>
+      </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div>
+
+      <!-- PERSONAL INFO -->
+      <div class="section active" id="sec-personal">
+        <div class="section-title">Personal Information</div>
+        <div class="section-subtitle">Manage your account details and public profile</div>
+
+        <div class="card" style="margin-bottom:20px">
+          <div class="card-hd">Profile Details</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">First Name</label>
+              <input class="form-input" type="text" value="Franka">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Last Name</label>
+              <input class="form-input" type="text" value="Stein">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Display Name</label>
+              <input class="form-input" type="text" value="Franka Stein">
+              <span class="form-hint">This is how other users see you on HITX</span>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Username</label>
+              <input class="form-input" type="text" value="@frankastein">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Email Address</label>
+              <input class="form-input" type="email" value="franka@hitx.io">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Phone Number</label>
+              <input class="form-input" type="tel" value="+1 (305) 555-0142">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Date of Birth</label>
+              <input class="form-input" type="date" value="1992-06-15">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Country</label>
+              <select class="form-input">
+                <option selected>United States</option>
+                <option>Canada</option>
+                <option>United Kingdom</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row full">
+            <div class="form-group">
+              <label class="form-label">Bio</label>
+              <textarea class="form-input" rows="3" style="resize:vertical">Music enthusiast, publishing rights collector. Always looking for the next breakout track.</textarea>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button class="btn btn-g">Save Changes</button>
+            <button class="btn btn-o">Cancel</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd">Mailing Address</div>
+          <div class="form-row full">
+            <div class="form-group">
+              <label class="form-label">Street Address</label>
+              <input class="form-input" type="text" value="1200 Ocean Drive, Apt 4B">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">City</label>
+              <input class="form-input" type="text" value="Miami Beach">
+            </div>
+            <div class="form-group">
+              <label class="form-label">State / Province</label>
+              <input class="form-input" type="text" value="FL">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">ZIP / Postal Code</label>
+              <input class="form-input" type="text" value="33139">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Country</label>
+              <select class="form-input"><option selected>United States</option></select>
+            </div>
+          </div>
+          <button class="btn btn-g" style="margin-top:8px">Update Address</button>
+        </div>
+      </div>
+
+      <!-- SECURITY -->
+      <div class="section" id="sec-security">
+        <div class="section-title">Security</div>
+        <div class="section-subtitle">Protect your account with strong credentials and two-factor authentication</div>
+
+        <div class="card" style="margin-bottom:20px">
+          <div class="card-hd">Change Password</div>
+          <div class="form-row full">
+            <div class="form-group">
+              <label class="form-label">Current Password</label>
+              <input class="form-input" type="password" placeholder="Enter current password">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">New Password</label>
+              <input class="form-input" type="password" placeholder="Enter new password">
+              <span class="form-hint">Minimum 12 characters, include uppercase, number, and symbol</span>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Confirm New Password</label>
+              <input class="form-input" type="password" placeholder="Confirm new password">
+            </div>
+          </div>
+          <button class="btn btn-g" style="margin-top:8px">Update Password</button>
+        </div>
+
+        <div class="card" style="margin-bottom:20px">
+          <div class="card-hd">Two-Factor Authentication</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:16px;background:var(--header);border:1px solid var(--border);border-radius:10px;margin-bottom:14px">
+            <div>
+              <div style="font-size:14px;font-weight:600">Authenticator App</div>
+              <div style="font-size:12px;color:var(--t3);margin-top:2px">Google Authenticator or Authy</div>
+            </div>
+            <span class="tag" style="background:var(--green-bg);color:var(--green)">Enabled</span>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:16px;background:var(--header);border:1px solid var(--border);border-radius:10px;margin-bottom:14px">
+            <div>
+              <div style="font-size:14px;font-weight:600">SMS Verification</div>
+              <div style="font-size:12px;color:var(--t3);margin-top:2px">Backup via +1 (305) ***-0142</div>
+            </div>
+            <span class="tag" style="background:var(--green-bg);color:var(--green)">Enabled</span>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:16px;background:var(--header);border:1px solid var(--border);border-radius:10px">
+            <div>
+              <div style="font-size:14px;font-weight:600">Recovery Codes</div>
+              <div style="font-size:12px;color:var(--t3);margin-top:2px">8 codes remaining</div>
+            </div>
+            <button class="btn btn-o btn-sm">Regenerate</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd">Active Sessions</div>
+          <div style="display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--border)">
+            <div style="font-size:20px">💻</div>
+            <div style="flex:1">
+              <div style="font-size:13px;font-weight:600">MacBook Pro - Chrome</div>
+              <div style="font-size:11px;color:var(--t3)">Miami Beach, FL - Active now</div>
+            </div>
+            <span class="tag" style="background:var(--green-bg);color:var(--green)">Current</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--border)">
+            <div style="font-size:20px">📱</div>
+            <div style="flex:1">
+              <div style="font-size:13px;font-weight:600">iPhone 16 Pro - Safari</div>
+              <div style="font-size:11px;color:var(--t3)">Miami Beach, FL - 2 hours ago</div>
+            </div>
+            <button class="btn btn-o btn-sm">Revoke</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:14px;padding:12px 0">
+            <div style="font-size:20px">🖥️</div>
+            <div style="flex:1">
+              <div style="font-size:13px;font-weight:600">Windows PC - Firefox</div>
+              <div style="font-size:11px;color:var(--t3)">New York, NY - 3 days ago</div>
+            </div>
+            <button class="btn btn-o btn-sm">Revoke</button>
+          </div>
+          <button class="btn btn-r btn-sm" style="margin-top:12px">Revoke All Other Sessions</button>
+        </div>
+      </div>
+
+      <!-- WALLET & FUNDS -->
+      <div class="section" id="sec-wallet">
+        <div class="section-title">Wallet & Funds</div>
+        <div class="section-subtitle">Manage your HITX balance, deposit funds, and view transaction history</div>
+
+        <div class="balance-cards">
+          <div class="bal-card green">
+            <div class="bal-label">Available Balance</div>
+            <div class="bal-val" style="color:var(--green)">$4,285.00</div>
+          </div>
+          <div class="bal-card blue">
+            <div class="bal-label">In Escrow</div>
+            <div class="bal-val" style="color:var(--blue)">$1,875.00</div>
+          </div>
+          <div class="bal-card purple">
+            <div class="bal-label">Pending Royalties</div>
+            <div class="bal-val" style="color:var(--purple)">$342.00</div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:20px">
+          <div class="card-hd">Deposit Funds</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Amount</label>
+              <input class="form-input mono" type="text" placeholder="$0.00" style="font-size:20px;font-weight:700">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Funding Source</label>
+              <select class="form-input">
+                <option>Visa ending in 4242</option>
+                <option>Bank of America - Checking ****6789</option>
+                <option>PayPal - franka@hitx.io</option>
+                <option>Wire Transfer</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;margin-bottom:16px">
+            <button class="btn btn-o btn-sm" onclick="document.querySelector('#sec-wallet .form-input.mono').value='$100'">$100</button>
+            <button class="btn btn-o btn-sm" onclick="document.querySelector('#sec-wallet .form-input.mono').value='$500'">$500</button>
+            <button class="btn btn-o btn-sm" onclick="document.querySelector('#sec-wallet .form-input.mono').value='$1,000'">$1,000</button>
+            <button class="btn btn-o btn-sm" onclick="document.querySelector('#sec-wallet .form-input.mono').value='$5,000'">$5,000</button>
+          </div>
+          <button class="btn btn-g">Deposit Funds</button>
+          <span class="form-hint" style="margin-left:12px">Funds typically available within 1-3 business days for bank transfers</span>
+        </div>
+
+        <div class="card">
+          <div class="card-hd">Transaction History</div>
+          <div class="tx-row">
+            <div class="tx-icon" style="background:var(--green-bg)">💰</div>
+            <div class="tx-info"><div class="tx-title">Deposit - Visa ****4242</div><div class="tx-meta">Apr 15, 2026</div></div>
+            <div class="tx-amount" style="color:var(--green)">+$2,000.00</div>
+          </div>
+          <div class="tx-row">
+            <div class="tx-icon" style="background:var(--red-bg)">🛒</div>
+            <div class="tx-info"><div class="tx-title">Purchase - 15% Midnight Protocol</div><div class="tx-meta">Mar 12, 2026</div></div>
+            <div class="tx-amount" style="color:var(--red)">-$1,875.00</div>
+          </div>
+          <div class="tx-row">
+            <div class="tx-icon" style="background:var(--green-bg)">💰</div>
+            <div class="tx-info"><div class="tx-title">Deposit - Bank of America</div><div class="tx-meta">Mar 10, 2026</div></div>
+            <div class="tx-amount" style="color:var(--green)">+$5,000.00</div>
+          </div>
+          <div class="tx-row">
+            <div class="tx-icon" style="background:var(--red-bg)">🛒</div>
+            <div class="tx-info"><div class="tx-title">Purchase - 10% Goldmine</div><div class="tx-meta">Mar 18, 2026</div></div>
+            <div class="tx-amount" style="color:var(--red)">-$875.00</div>
+          </div>
+          <div class="tx-row">
+            <div class="tx-icon" style="background:var(--purple-bg, rgba(139,92,246,.1))">🎵</div>
+            <div class="tx-info"><div class="tx-title">Royalty Payment - Goldmine</div><div class="tx-meta">Apr 1, 2026</div></div>
+            <div class="tx-amount" style="color:var(--green)">+$234.00</div>
+          </div>
+          <div class="tx-row">
+            <div class="tx-icon" style="background:var(--red-bg)">🛒</div>
+            <div class="tx-info"><div class="tx-title">Purchase - 25% Dirty South Lemonade</div><div class="tx-meta">Mar 28, 2026</div></div>
+            <div class="tx-amount" style="color:var(--red)">-$900.00</div>
+          </div>
+          <div class="tx-row">
+            <div class="tx-icon" style="background:var(--amber-bg)">💸</div>
+            <div class="tx-info"><div class="tx-title">HITX Fee - Midnight Protocol purchase</div><div class="tx-meta">Mar 12, 2026</div></div>
+            <div class="tx-amount" style="color:var(--red)">-$46.88</div>
+          </div>
+          <div class="tx-row">
+            <div class="tx-icon" style="background:var(--purple-bg, rgba(139,92,246,.1))">🎵</div>
+            <div class="tx-info"><div class="tx-title">Royalty Payment - Midnight Protocol</div><div class="tx-meta">Apr 15, 2026</div></div>
+            <div class="tx-amount" style="color:var(--green)">+$342.00</div>
+          </div>
+          <button class="btn btn-o btn-sm" style="margin-top:12px;width:100%;text-align:center">Load More</button>
+        </div>
+      </div>
+
+      <!-- PAYMENT METHODS -->
+      <div class="section" id="sec-payment">
+        <div class="section-title">Payment Methods</div>
+        <div class="section-subtitle">Manage your cards, bank accounts, and payment options</div>
+
+        <div class="card" style="margin-bottom:20px">
+          <div class="card-hd">Saved Payment Methods</div>
+          <div class="pm-card">
+            <div class="pm-icon" style="background:linear-gradient(135deg,#1a1f71,#2566af)">VISA</div>
+            <div class="pm-info">
+              <div class="pm-name">Visa ending in 4242</div>
+              <div class="pm-detail">Expires 08/2028</div>
+            </div>
+            <div class="pm-default">Default</div>
+            <button class="btn btn-o btn-sm">Edit</button>
+          </div>
+          <div class="pm-card">
+            <div class="pm-icon" style="background:linear-gradient(135deg,#eb001b,#f79e1b)">MC</div>
+            <div class="pm-info">
+              <div class="pm-name">Mastercard ending in 8891</div>
+              <div class="pm-detail">Expires 03/2027</div>
+            </div>
+            <div></div>
+            <button class="btn btn-o btn-sm">Edit</button>
+          </div>
+          <div class="pm-card">
+            <div class="pm-icon" style="background:linear-gradient(135deg,#003087,#009cde)">PP</div>
+            <div class="pm-info">
+              <div class="pm-name">PayPal</div>
+              <div class="pm-detail">franka@hitx.io</div>
+            </div>
+            <div></div>
+            <button class="btn btn-o btn-sm">Edit</button>
+          </div>
+          <div class="pm-card">
+            <div class="pm-icon" style="background:linear-gradient(135deg,#004977,#0073cf)">BofA</div>
+            <div class="pm-info">
+              <div class="pm-name">Bank of America - Checking</div>
+              <div class="pm-detail">****6789</div>
+            </div>
+            <div></div>
+            <button class="btn btn-o btn-sm">Edit</button>
+          </div>
+          <button class="btn btn-b" style="margin-top:14px">+ Add Payment Method</button>
+        </div>
+
+        <div class="card">
+          <div class="card-hd">Billing Address</div>
+          <p style="font-size:13px;color:var(--t2);margin-bottom:4px">1200 Ocean Drive, Apt 4B</p>
+          <p style="font-size:13px;color:var(--t2);margin-bottom:4px">Miami Beach, FL 33139</p>
+          <p style="font-size:13px;color:var(--t2)">United States</p>
+          <button class="btn btn-o btn-sm" style="margin-top:12px">Change Billing Address</button>
+        </div>
+      </div>
+
+      <!-- WITHDRAW FUNDS -->
+      <div class="section" id="sec-withdraw">
+        <div class="section-title">Withdraw Funds</div>
+        <div class="section-subtitle">Transfer your available balance to a bank account or PayPal</div>
+
+        <div class="balance-cards" style="grid-template-columns:1fr 1fr">
+          <div class="bal-card green">
+            <div class="bal-label">Available to Withdraw</div>
+            <div class="bal-val" style="color:var(--green)">$4,285.00</div>
+          </div>
+          <div class="bal-card blue">
+            <div class="bal-label">Pending Withdrawals</div>
+            <div class="bal-val" style="color:var(--blue)">$0.00</div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:20px">
+          <div class="card-hd">New Withdrawal</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Withdrawal Amount</label>
+              <input class="form-input mono" type="text" placeholder="$0.00" style="font-size:20px;font-weight:700">
+              <span class="form-hint">Min: $10.00 | Max: $4,285.00</span>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Destination</label>
+              <select class="form-input">
+                <option>Bank of America - Checking ****6789</option>
+                <option>PayPal - franka@hitx.io</option>
+                <option>Wire Transfer (3-5 business days)</option>
+              </select>
+            </div>
+          </div>
+          <div style="background:var(--header);border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:16px">
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="font-size:12px;color:var(--t3)">Withdrawal Amount</span><span class="mono" style="font-size:12px">$0.00</span></div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="font-size:12px;color:var(--t3)">Processing Fee</span><span class="mono" style="font-size:12px">$0.00</span></div>
+            <div style="display:flex;justify-content:space-between;padding-top:6px;border-top:1px solid var(--border)"><span style="font-size:12px;font-weight:600">You Receive</span><span class="mono" style="font-size:14px;font-weight:700;color:var(--green)">$0.00</span></div>
+          </div>
+          <button class="btn btn-g">Request Withdrawal</button>
+          <span class="form-hint" style="margin-left:12px">Bank transfers: 2-3 business days | PayPal: 1 business day</span>
+        </div>
+
+        <div class="card">
+          <div class="card-hd">Withdrawal History</div>
+          <div style="text-align:center;padding:32px;color:var(--t3)">
+            <div style="font-size:32px;margin-bottom:8px">📭</div>
+            <div style="font-size:13px">No withdrawal history yet</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- NOTIFICATIONS -->
+      <div class="section" id="sec-notifications">
+        <div class="section-title">Notifications</div>
+        <div class="section-subtitle">Choose how and when you want to be notified</div>
+
+        <div class="card" style="margin-bottom:20px">
+          <div class="card-hd">Trading Alerts</div>
+          <div class="toggle-row">
+            <div class="toggle-info"><div class="toggle-title">New bids on my listings</div><div class="toggle-desc">Get notified when someone bids on a song you own</div></div>
+            <label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-info"><div class="toggle-title">Bid accepted / rejected</div><div class="toggle-desc">When a bid you placed is accepted or declined</div></div>
+            <label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-info"><div class="toggle-title">Price alerts</div><div class="toggle-desc">When a watched song hits your target price</div></div>
+            <label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-info"><div class="toggle-title">Outbid notifications</div><div class="toggle-desc">When someone places a higher bid than yours</div></div>
+            <label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:20px">
+          <div class="card-hd">Financial Alerts</div>
+          <div class="toggle-row">
+            <div class="toggle-info"><div class="toggle-title">Royalty payments</div><div class="toggle-desc">When royalty earnings are deposited to your wallet</div></div>
+            <label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-info"><div class="toggle-title">Deposit confirmations</div><div class="toggle-desc">When funds are added to your account</div></div>
+            <label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-info"><div class="toggle-title">Withdrawal updates</div><div class="toggle-desc">Status changes on pending withdrawals</div></div>
+            <label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:20px">
+          <div class="card-hd">Market Updates</div>
+          <div class="toggle-row">
+            <div class="toggle-info"><div class="toggle-title">Weekly market digest</div><div class="toggle-desc">Summary of trending songs and market activity</div></div>
+            <label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-info"><div class="toggle-title">New listings from followed artists</div><div class="toggle-desc">When artists on your watchlist release new songs</div></div>
+            <label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-info"><div class="toggle-title">Score changes</div><div class="toggle-desc">When a song you own has a significant score change</div></div>
+            <label class="toggle"><input type="checkbox"><span class="toggle-slider"></span></label>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd">Delivery Method</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Email Notifications</label>
+              <select class="form-input">
+                <option selected>Instant</option>
+                <option>Daily digest</option>
+                <option>Weekly digest</option>
+                <option>Off</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Push Notifications</label>
+              <select class="form-input">
+                <option selected>All enabled alerts</option>
+                <option>Trading only</option>
+                <option>Financial only</option>
+                <option>Off</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn btn-g" style="margin-top:8px">Save Preferences</button>
+        </div>
+      </div>
+
+      <!-- VERIFICATION -->
+      <div class="section" id="sec-verification">
+        <div class="section-title">Verification</div>
+        <div class="section-subtitle">Complete verification to unlock higher limits and seller features</div>
+
+        <div class="card" style="margin-bottom:20px">
+          <div class="card-hd">Verification Status</div>
+          <div style="display:flex;align-items:center;gap:12px;padding:16px;background:var(--green-bg);border:1px solid rgba(16,185,129,.2);border-radius:10px;margin-bottom:16px">
+            <div style="font-size:24px">✅</div>
+            <div>
+              <div style="font-size:14px;font-weight:700;color:var(--green)">Fully Verified</div>
+              <div style="font-size:12px;color:var(--t2)">Verified on March 8, 2026</div>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <div style="padding:14px;background:var(--header);border:1px solid var(--border);border-radius:8px;display:flex;align-items:center;gap:10px">
+              <span style="color:var(--green)">✓</span>
+              <div><div style="font-size:13px;font-weight:600">Email Verified</div><div style="font-size:11px;color:var(--t3)">franka@hitx.io</div></div>
+            </div>
+            <div style="padding:14px;background:var(--header);border:1px solid var(--border);border-radius:8px;display:flex;align-items:center;gap:10px">
+              <span style="color:var(--green)">✓</span>
+              <div><div style="font-size:13px;font-weight:600">Phone Verified</div><div style="font-size:11px;color:var(--t3)">+1 (305) ***-0142</div></div>
+            </div>
+            <div style="padding:14px;background:var(--header);border:1px solid var(--border);border-radius:8px;display:flex;align-items:center;gap:10px">
+              <span style="color:var(--green)">✓</span>
+              <div><div style="font-size:13px;font-weight:600">ID Verified (KYC)</div><div style="font-size:11px;color:var(--t3)">Driver's License - Florida</div></div>
+            </div>
+            <div style="padding:14px;background:var(--header);border:1px solid var(--border);border-radius:8px;display:flex;align-items:center;gap:10px">
+              <span style="color:var(--green)">✓</span>
+              <div><div style="font-size:13px;font-weight:600">Bank Account Linked</div><div style="font-size:11px;color:var(--t3)">Bank of America ****6789</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd">Account Limits</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px">
+            <div style="padding:14px;background:var(--header);border:1px solid var(--border);border-radius:8px;text-align:center">
+              <div class="mono" style="font-size:20px;font-weight:800;color:var(--green)">$50,000</div>
+              <div style="font-size:11px;color:var(--t3);margin-top:4px">Daily Purchase Limit</div>
+            </div>
+            <div style="padding:14px;background:var(--header);border:1px solid var(--border);border-radius:8px;text-align:center">
+              <div class="mono" style="font-size:20px;font-weight:800;color:var(--blue)">$25,000</div>
+              <div style="font-size:11px;color:var(--t3);margin-top:4px">Daily Withdrawal Limit</div>
+            </div>
+            <div style="padding:14px;background:var(--header);border:1px solid var(--border);border-radius:8px;text-align:center">
+              <div class="mono" style="font-size:20px;font-weight:800;color:var(--purple)">Unlimited</div>
+              <div style="font-size:11px;color:var(--t3);margin-top:4px">Listings</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAX DOCUMENTS -->
+      <div class="section" id="sec-tax">
+        <div class="section-title">Tax Documents</div>
+        <div class="section-subtitle">Download your tax forms and royalty statements</div>
+
+        <div class="card" style="margin-bottom:20px">
+          <div class="card-hd">Tax Information</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Tax ID Type</label>
+              <select class="form-input">
+                <option selected>SSN (US Individual)</option>
+                <option>EIN (US Business)</option>
+                <option>Foreign Tax ID</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Tax ID Number</label>
+              <input class="form-input" type="text" value="***-**-4521" disabled>
+              <span class="form-hint">Contact support to update your tax ID</span>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Tax Filing Status</label>
+              <select class="form-input">
+                <option selected>Individual</option>
+                <option>Business / LLC</option>
+                <option>Corporation</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">W-9 Status</label>
+              <div style="display:flex;align-items:center;gap:8px;margin-top:4px">
+                <span class="tag" style="background:var(--green-bg);color:var(--green)">On File</span>
+                <span style="font-size:11px;color:var(--t3)">Submitted Mar 5, 2026</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd">Available Documents</div>
+          <div style="display:flex;align-items:center;gap:14px;padding:14px;background:var(--header);border:1px solid var(--border);border-radius:10px;margin-bottom:10px">
+            <div style="font-size:24px">📄</div>
+            <div style="flex:1">
+              <div style="font-size:13px;font-weight:600">1099-MISC (2025)</div>
+              <div style="font-size:11px;color:var(--t3)">Royalty income &amp; publishing sales</div>
+            </div>
+            <span class="tag" style="background:var(--amber-bg);color:var(--amber)">Pending</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:14px;padding:14px;background:var(--header);border:1px solid var(--border);border-radius:10px;margin-bottom:10px">
+            <div style="font-size:24px">📊</div>
+            <div style="flex:1">
+              <div style="font-size:13px;font-weight:600">Q1 2026 Royalty Statement</div>
+              <div style="font-size:11px;color:var(--t3)">Jan - Mar 2026 earnings breakdown</div>
+            </div>
+            <button class="btn btn-o btn-sm">Download</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:14px;padding:14px;background:var(--header);border:1px solid var(--border);border-radius:10px;margin-bottom:10px">
+            <div style="font-size:24px">📊</div>
+            <div style="flex:1">
+              <div style="font-size:13px;font-weight:600">Transaction History Export</div>
+              <div style="font-size:11px;color:var(--t3)">All-time CSV download</div>
+            </div>
+            <button class="btn btn-o btn-sm">Download</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:14px;padding:14px;background:var(--header);border:1px solid var(--border);border-radius:10px">
+            <div style="font-size:24px">📄</div>
+            <div style="flex:1">
+              <div style="font-size:13px;font-weight:600">W-9 Form (on file)</div>
+              <div style="font-size:11px;color:var(--t3)">Submitted Mar 5, 2026</div>
+            </div>
+            <button class="btn btn-o btn-sm">View</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PREFERENCES -->
+      <div class="section" id="sec-preferences">
+        <div class="section-title">Preferences</div>
+        <div class="section-subtitle">Customize your HITX experience</div>
+
+        <div class="card" style="margin-bottom:20px">
+          <div class="card-hd">Display</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Currency</label>
+              <select class="form-input">
+                <option selected>USD ($)</option>
+                <option>EUR (&#8364;)</option>
+                <option>GBP (&#163;)</option>
+                <option>CAD (C$)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Time Zone</label>
+              <select class="form-input">
+                <option selected>Eastern Time (ET)</option>
+                <option>Pacific Time (PT)</option>
+                <option>Central Time (CT)</option>
+                <option>UTC</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Date Format</label>
+              <select class="form-input">
+                <option selected>MM/DD/YYYY</option>
+                <option>DD/MM/YYYY</option>
+                <option>YYYY-MM-DD</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Language</label>
+              <select class="form-input">
+                <option selected>English</option>
+                <option>Spanish</option>
+                <option>French</option>
+                <option>Portuguese</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:20px">
+          <div class="card-hd">Privacy</div>
+          <div class="toggle-row">
+            <div class="toggle-info"><div class="toggle-title">Public profile</div><div class="toggle-desc">Allow others to view your profile and trading stats</div></div>
+            <label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-info"><div class="toggle-title">Show portfolio value</div><div class="toggle-desc">Display your total portfolio value on your profile</div></div>
+            <label class="toggle"><input type="checkbox"><span class="toggle-slider"></span></label>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-info"><div class="toggle-title">Show trading activity</div><div class="toggle-desc">Let others see your recent purchases and sales</div></div>
+            <label class="toggle"><input type="checkbox"><span class="toggle-slider"></span></label>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-info"><div class="toggle-title">Allow direct messages</div><div class="toggle-desc">Let other HITX users message you directly</div></div>
+            <label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd" style="color:var(--red)">Danger Zone</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:14px;background:var(--red-bg);border:1px solid rgba(239,68,68,.2);border-radius:10px;margin-bottom:10px">
+            <div>
+              <div style="font-size:13px;font-weight:600">Deactivate Account</div>
+              <div style="font-size:11px;color:var(--t3);margin-top:2px">Temporarily disable your account. You can reactivate anytime.</div>
+            </div>
+            <button class="btn btn-o btn-sm" style="border-color:var(--red);color:var(--red)">Deactivate</button>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:14px;background:var(--red-bg);border:1px solid rgba(239,68,68,.2);border-radius:10px">
+            <div>
+              <div style="font-size:13px;font-weight:600">Delete Account</div>
+              <div style="font-size:11px;color:var(--t3);margin-top:2px">Permanently delete your account and all data. This cannot be undone.</div>
+            </div>
+            <button class="btn btn-r btn-sm">Delete</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="footer">
+  <span>&copy; 2026 HITX. All rights reserved.</span>
+  <span>Powered by <a href="https://stemsmiths.ai">Stemsmiths</a></span>
+</div>
+
+<script>
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.sidebar-nav a').forEach(a => a.classList.remove('active'));
+  document.getElementById('sec-' + id).classList.add('active');
+  event.currentTarget.classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>

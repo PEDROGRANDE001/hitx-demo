@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+body { font-family: -apple-system, 'Helvetica Neue', sans-serif; max-width: 800px; margin: 40px auto; padding: 0 20px; color: #1a1a1a; line-height: 1.7; font-size: 14px; }
+h1 { font-size: 28px; border-bottom: 3px solid #10b981; padding-bottom: 12px; margin-top: 40px; }
+h2 { font-size: 22px; color: #0a0e17; border-bottom: 1px solid #e5e7eb; padding-bottom: 8px; margin-top: 36px; }
+h3 { font-size: 17px; color: #374151; margin-top: 24px; }
+table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 13px; }
+th { background: #0a0e17; color: #fff; padding: 10px 14px; text-align: left; font-weight: 600; }
+td { padding: 8px 14px; border-bottom: 1px solid #e5e7eb; }
+tr:nth-child(even) { background: #f9fafb; }
+strong { color: #0a0e17; }
+hr { border: none; border-top: 2px solid #10b981; margin: 32px 0; }
+code { background: #f3f4f6; padding: 2px 6px; border-radius: 4px; font-size: 13px; }
+blockquote { border-left: 4px solid #10b981; padding-left: 16px; color: #6b7280; margin: 16px 0; }
+ul, ol { margin: 12px 0; padding-left: 24px; }
+li { margin: 4px 0; }
+</style>
+</head>
+<body>
+<h1>HITX - The Song Publishing Rights Exchange</h1>
+<h2>Business Plan v1.0 | April 2026</h2>
+<hr />
+<h2>Executive Summary</h2>
+<p>HITX is the first marketplace for trading song publishing rights as financial assets. We sit at the intersection of three converging trends: the explosion of AI-generated music, the need for human-element copyright protection, and the growing demand for alternative asset classes.</p>
+<p>The pipeline: Create a song with AI tools (Suno, Udio) -&gt; Humanize stems through Stemsmiths (real musicians re-record key parts, making it copyrightable) -&gt; Register copyright through HITX -&gt; List publishing rights on the exchange -&gt; Buyers invest, sellers earn.</p>
+<p>HITX is not a record label. We are an exchange, a marketplace, and a copyright services company.</p>
+<hr />
+<h2>Market Opportunity</h2>
+<h3>The Problem</h3>
+<ul>
+<li>AI music generation tools produce 100,000+ songs daily</li>
+<li>Pure AI-generated music cannot be copyrighted under current U.S. law</li>
+<li>Once humanized and copyrighted, there is no liquid market for trading publishing rights</li>
+<li>Traditional music publishing deals are opaque, slow, and require industry connections</li>
+<li>Individual creators have no access to publishing revenue without a major label deal</li>
+</ul>
+<h3>The Opportunity</h3>
+<ul>
+<li>Global music publishing revenue: $45.5B (2025), growing 8% annually</li>
+<li>AI music creation market: $3.2B and accelerating</li>
+<li>Alternative asset investing: $17T globally, with retail investors seeking new classes</li>
+<li>Song publishing rights are an untapped asset class for retail investors</li>
+</ul>
+<h3>Why Now</h3>
+<ol>
+<li>AI music tools reached consumer quality in 2024-2025</li>
+<li>U.S. Copyright Office clarified that human-modified AI works CAN be copyrighted</li>
+<li>Stemsmiths.ai solves the humanization gap (our strategic partner)</li>
+<li>Retail investors are hungry for uncorrelated alternative assets</li>
+<li>Music royalties are recession-resistant (people stream music in any economy)</li>
+</ol>
+<hr />
+<h2>Product</h2>
+<h3>Platform Components</h3>
+<p><strong>1. User Onboarding</strong>
+- Account creation (buyer, seller, or both)
+- KYC/identity verification
+- Wallet funding (ACH, wire, card via Stripe)</p>
+<p><strong>2. Copyright Registration Service</strong>
+- Upload songs (single or bulk)
+- Add metadata (songwriter, genre, ISRC, distribution status, PRO affiliation)
+- Copyright status verification for already-registered works
+- U.S. Copyright Office filing handled by HITX
+- $85 flat fee per song (USCO fee: $35 single / $85 group + HITX margin)
+- Validation hold for pre-existing copyright claims (1-3 business days)</p>
+<p><strong>3. The Exchange</strong>
+- Real-time marketplace for buying/selling publishing rights
+- HITX Success Score (proprietary algorithm, 47 data points)
+- Song preview playback (30-second clips)
+- Order book with bids and asks
+- Portfolio management with P&amp;L tracking
+- Revenue tracking from royalties earned</p>
+<p><strong>4. Stemsmiths Integration</strong>
+- Direct pipeline from AI-generated tracks to humanized stems
+- Quality scoring of musician contributions
+- Certificate of humanization (required for copyright eligibility)</p>
+<p><strong>5. In-App AI Assistant (Franka)</strong>
+- Voice and text chat support
+- Guides users through copyright registration, trading, and portfolio management</p>
+<hr />
+<h2>Revenue Model</h2>
+<h3>Transaction Fees (Primary Revenue)</h3>
+<table>
+<thead>
+<tr>
+<th>Fee Type</th>
+<th>Rate</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Buyer fee</td>
+<td>5% of purchase</td>
+<td>$500 on a $10,000 buy</td>
+</tr>
+<tr>
+<td>Seller fee</td>
+<td>3% of sale</td>
+<td>$300 on a $10,000 sale</td>
+</tr>
+<tr>
+<td>Combined take rate</td>
+<td>8%</td>
+<td>$800 per $10,000 traded</td>
+</tr>
+</tbody>
+</table>
+<h3>Copyright Registration (High Margin)</h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Price to User</th>
+<th>USCO Cost</th>
+<th>HITX Margin</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Single song filing</td>
+<td>$85</td>
+<td>$35</td>
+<td>$50 (59%)</td>
+</tr>
+<tr>
+<td>Group filing (2-10 songs)</td>
+<td>$85/song</td>
+<td>$85 total</td>
+<td>$85-$765</td>
+</tr>
+<tr>
+<td>Validation (already copyrighted)</td>
+<td>Free</td>
+<td>$0</td>
+<td>$0 (trust-building)</td>
+</tr>
+</tbody>
+</table>
+<h3>Premium Services</h3>
+<table>
+<thead>
+<tr>
+<th>Service</th>
+<th>Price</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HITX Pro Analytics</td>
+<td>$29/mo</td>
+<td>Advanced Success Score breakdowns, alerts, portfolio optimization</td>
+</tr>
+<tr>
+<td>Featured Listing</td>
+<td>$99-$299</td>
+<td>Spotlight placement on homepage and exchange</td>
+</tr>
+<tr>
+<td>Verified Artist Badge</td>
+<td>$49/year</td>
+<td>Enhanced credibility, priority support</td>
+</tr>
+<tr>
+<td>API Access (for labels/funds)</td>
+<td>$499/mo</td>
+<td>Programmatic trading and data feeds</td>
+</tr>
+</tbody>
+</table>
+<h3>Revenue Projections (Conservative)</h3>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Year 1</th>
+<th>Year 2</th>
+<th>Year 3</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Songs registered</td>
+<td>5,000</td>
+<td>25,000</td>
+<td>100,000</td>
+</tr>
+<tr>
+<td>Copyright registration revenue</td>
+<td>$250K</td>
+<td>$1.25M</td>
+<td>$5M</td>
+</tr>
+<tr>
+<td>Trading volume</td>
+<td>$5M</td>
+<td>$50M</td>
+<td>$250M</td>
+</tr>
+<tr>
+<td>Transaction fee revenue (8%)</td>
+<td>$400K</td>
+<td>$4M</td>
+<td>$20M</td>
+</tr>
+<tr>
+<td>Premium subscriptions</td>
+<td>$50K</td>
+<td>$500K</td>
+<td>$2M</td>
+</tr>
+<tr>
+<td>Featured listings</td>
+<td>$25K</td>
+<td>$250K</td>
+<td>$1M</td>
+</tr>
+<tr>
+<td><strong>Total Revenue</strong></td>
+<td><strong>$725K</strong></td>
+<td><strong>$6M</strong></td>
+<td><strong>$28M</strong></td>
+</tr>
+<tr>
+<td>Gross margin</td>
+<td>65%</td>
+<td>72%</td>
+<td>78%</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>Unit Economics</h2>
+<h3>Per-Song Economics</h3>
+<ul>
+<li>Copyright registration: $85 revenue, $35 cost = <strong>$50 gross profit</strong></li>
+<li>Average trade value: $5,000</li>
+<li>Average trades per song per year: 3.2</li>
+<li>Revenue per song per year (trading): $5,000 x 3.2 x 8% = <strong>$1,280</strong></li>
+<li>Lifetime value per song on platform (3 years): <strong>$3,890</strong></li>
+</ul>
+<h3>Per-User Economics</h3>
+<ul>
+<li>Average songs per seller: 8</li>
+<li>Average trades per buyer per month: 2.5</li>
+<li>Monthly buyer spend: $3,750</li>
+<li>Buyer CAC target: $45 (social + content marketing)</li>
+<li>Buyer LTV (24 months): $7,200</li>
+<li><strong>LTV:CAC ratio: 160:1</strong></li>
+</ul>
+<hr />
+<h2>Technology &amp; Infrastructure</h2>
+<h3>Storage (Not a Cost Problem)</h3>
+<table>
+<thead>
+<tr>
+<th>Asset</th>
+<th>Size per Song</th>
+<th>10K Songs</th>
+<th>100K Songs</th>
+<th>Monthly Cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>30-sec MP3 preview</td>
+<td>1.5 MB</td>
+<td>15 GB</td>
+<td>150 GB</td>
+<td>$2-$3</td>
+</tr>
+<tr>
+<td>Full WAV master</td>
+<td>50 MB</td>
+<td>500 GB</td>
+<td>5 TB</td>
+<td>$20 (Glacier)</td>
+</tr>
+<tr>
+<td>Metadata/DB</td>
+<td>~5 KB</td>
+<td>50 MB</td>
+<td>500 MB</td>
+<td>&lt; $1</td>
+</tr>
+<tr>
+<td>CDN bandwidth (previews)</td>
+<td>--</td>
+<td>--</td>
+<td>--</td>
+<td>Free (Cloudflare R2)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Total infrastructure cost at 100K songs: ~$50/month.</strong> Storage is a rounding error.</p>
+<h3>Tech Stack (Production)</h3>
+<ul>
+<li><strong>Frontend:</strong> Next.js 14 + TailwindCSS (current demo aesthetic)</li>
+<li><strong>Backend:</strong> Node.js / Express API layer</li>
+<li><strong>Database:</strong> PostgreSQL (users, songs, trades) + Redis (real-time order book)</li>
+<li><strong>Auth:</strong> Clerk or Auth0 (KYC integration)</li>
+<li><strong>Payments:</strong> Stripe Connect (marketplace payouts)</li>
+<li><strong>Storage:</strong> Cloudflare R2 (previews), AWS S3 Glacier (masters)</li>
+<li><strong>Search:</strong> Meilisearch or Algolia (song discovery)</li>
+<li><strong>Real-time:</strong> WebSockets for live price updates, order book</li>
+<li><strong>AI/ML:</strong> Success Score algorithm, recommendation engine</li>
+</ul>
+<h3>Copyright Office Integration</h3>
+<p>Current state: No public API from copyright.gov. The U.S. Copyright Office is actively building toward third-party API access as part of their Registration Modernization initiative.</p>
+<p><strong>Phase 1 (Launch):</strong> Agent filing through eCO system. HITX staff submit registrations on behalf of users. At $50 margin per filing, each ops team member can handle ~40 filings/day = $2,000/day revenue per person.</p>
+<p><strong>Phase 2 (Scale):</strong> Semi-automated filing with browser automation and template pre-filling. Reduce per-filing labor to 5 minutes.</p>
+<p><strong>Phase 3 (Moat):</strong> Direct API partnership with the Copyright Office. HITX becomes a certified electronic filing agent. This is the competitive moat. First-mover advantage on API access locks out competitors.</p>
+<hr />
+<h2>HITX Success Score Algorithm</h2>
+<p>Our proprietary scoring model evaluates songs on a 0-100 scale across 5 weighted categories:</p>
+<table>
+<thead>
+<tr>
+<th>Factor</th>
+<th>Weight</th>
+<th>Data Sources</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Genre Momentum</td>
+<td>24%</td>
+<td>Spotify trends, Apple Music charts, TikTok sound usage</td>
+</tr>
+<tr>
+<td>Artist Social Reach</td>
+<td>21%</td>
+<td>Instagram, TikTok, YouTube subscribers + engagement rate</td>
+</tr>
+<tr>
+<td>Platform Distribution</td>
+<td>22%</td>
+<td>Number of streaming platforms, playlist inclusions</td>
+</tr>
+<tr>
+<td>Stem Quality Score</td>
+<td>18%</td>
+<td>Stemsmiths musician rating, production quality metrics</td>
+</tr>
+<tr>
+<td>Market Comparables</td>
+<td>15%</td>
+<td>Recent sales of similar genre/tempo/mood songs</td>
+</tr>
+</tbody>
+</table>
+<h3>Distribution Classes</h3>
+<ul>
+<li><strong>Class A (International):</strong> Distributed on all major platforms globally (Spotify, Apple, Amazon, Tidal, Deezer, YouTube Music)</li>
+<li><strong>Class B (Domestic):</strong> Distributed on U.S. platforms only</li>
+<li><strong>Class C (Minimal):</strong> Distributed on fewer than 10 channels</li>
+<li><strong>Class D (None):</strong> Not yet distributed</li>
+</ul>
+<hr />
+<h2>Competitive Landscape</h2>
+<table>
+<thead>
+<tr>
+<th>Competitor</th>
+<th>What They Do</th>
+<th>Why HITX Wins</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Royalty Exchange</td>
+<td>Auction-based royalty catalog sales</td>
+<td>HITX is real-time exchange, not auction. Lower minimums. Targets AI-gen music.</td>
+</tr>
+<tr>
+<td>SongVest</td>
+<td>Fractional royalty investing</td>
+<td>Small scale, no AI music pipeline, no copyright services</td>
+</tr>
+<tr>
+<td>Republic (music)</td>
+<td>Equity crowdfunding for artists</td>
+<td>Different model (equity vs publishing rights)</td>
+</tr>
+<tr>
+<td>Beatstars</td>
+<td>Beat marketplace</td>
+<td>Sells beats, not publishing rights. No trading/investment angle.</td>
+</tr>
+<tr>
+<td>DistroKid/TuneCore</td>
+<td>Distribution</td>
+<td>They distribute; we create a secondary market for the publishing</td>
+</tr>
+</tbody>
+</table>
+<p><strong>HITX's unfair advantage:</strong> We are the only platform that integrates AI music creation -&gt; humanization (Stemsmiths) -&gt; copyright registration -&gt; liquid trading market. End-to-end pipeline, not just one piece.</p>
+<hr />
+<h2>Legal Considerations</h2>
+<h3>Securities Law</h3>
+<ul>
+<li>Song publishing rights may be classified as securities by the SEC depending on structure</li>
+<li>If rights are fractional and marketed as investments, likely falls under Reg CF or Reg A+</li>
+<li><strong>Action:</strong> Engage securities counsel before launch. Budget: $50K-$100K</li>
+<li><strong>Potential structure:</strong> Reg CF exemption (up to $5M raise), or Reg A+ for larger scale</li>
+<li>Alternative: Structure as "whole publishing rights transfer" (not fractional) to avoid securities classification</li>
+</ul>
+<h3>Copyright Law</h3>
+<ul>
+<li>AI-generated works: Not copyrightable on their own (Thaler v. Perlmutter, 2023)</li>
+<li>Human-modified AI works: Copyrightable if human contribution is "sufficient" (Copyright Office guidance, 2023)</li>
+<li>Stemsmiths humanization = clear human creative contribution = copyrightable</li>
+<li>HITX should maintain documentation of human contribution for each registered work</li>
+</ul>
+<h3>Music Industry Licensing</h3>
+<ul>
+<li>PRO affiliations (ASCAP, BMI, SESAC) remain with the songwriter regardless of publishing rights sale</li>
+<li>Performance royalties flow to the PRO member, not the publishing rights holder</li>
+<li>Mechanical royalties and sync licensing revenue follow the publishing rights</li>
+<li>Clear distinction needed in user education</li>
+</ul>
+<h3>Money Transmission</h3>
+<ul>
+<li>May need money transmitter licenses in certain states</li>
+<li>Stripe Connect handles most compliance as the payment processor</li>
+<li><strong>Action:</strong> State-by-state analysis needed. Budget: $25K</li>
+</ul>
+<hr />
+<h2>Go-to-Market Strategy</h2>
+<h3>Phase 1: Beta (Q3 2026)</h3>
+<ul>
+<li>500 invited creators (AI music community influencers)</li>
+<li>1,000 songs registered</li>
+<li>Focus on Suno/Udio creator communities</li>
+<li>Partnership announcement with Stemsmiths</li>
+<li>PR: "The first stock exchange for AI music"</li>
+</ul>
+<h3>Phase 2: Public Launch (Q4 2026)</h3>
+<ul>
+<li>Open registration</li>
+<li>Mobile app (React Native)</li>
+<li>Content marketing: YouTube series "How I Turned an AI Song Into $10,000"</li>
+<li>Partnerships with top AI music creators for exclusive listings</li>
+<li>Target: 5,000 songs, 2,500 active traders</li>
+</ul>
+<h3>Phase 3: Scale (2027)</h3>
+<ul>
+<li>API access for institutions and music funds</li>
+<li>International expansion (UK, EU copyright offices)</li>
+<li>Stemsmiths deep integration (one-click humanize-and-list)</li>
+<li>Success Score data licensing to labels and A&amp;R teams</li>
+<li>Target: 25,000 songs, 15,000 active traders</li>
+</ul>
+<h3>Marketing Channels</h3>
+<ol>
+<li><strong>AI music creator communities</strong> (Reddit, Discord, Twitter/X) - organic</li>
+<li><strong>TikTok/YouTube</strong> - creator showcases, "I listed my AI song" content</li>
+<li><strong>Music industry press</strong> - Billboard, Music Business Worldwide, Hypebot</li>
+<li><strong>Fintech/alt-investment press</strong> - positioning as new asset class</li>
+<li><strong>Podcast appearances</strong> - AI, music, and investing shows</li>
+<li><strong>Stemsmiths cross-promotion</strong> - built-in user pipeline</li>
+</ol>
+<hr />
+<h2>Team Requirements</h2>
+<h3>Core Team (Pre-Launch)</h3>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Responsibility</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CEO / Product</td>
+<td>Peter Higney</td>
+<td>Founder</td>
+</tr>
+<tr>
+<td>CTO</td>
+<td>Full-stack + real-time systems</td>
+<td>HIRE</td>
+</tr>
+<tr>
+<td>Copyright Operations Lead</td>
+<td>eCO filing, validation, legal compliance</td>
+<td>HIRE</td>
+</tr>
+<tr>
+<td>Designer</td>
+<td>UI/UX (current demo aesthetic as foundation)</td>
+<td>Contract</td>
+</tr>
+<tr>
+<td>Securities Counsel</td>
+<td>Regulatory structure</td>
+<td>Firm retainer</td>
+</tr>
+</tbody>
+</table>
+<h3>Post-Launch Additions</h3>
+<ul>
+<li>Copyright filing team (2-3 ops staff)</li>
+<li>Community manager</li>
+<li>Content marketing lead</li>
+<li>Data scientist (Success Score algorithm)</li>
+<li>Customer support (or AI-first with human escalation)</li>
+</ul>
+<hr />
+<h2>Funding</h2>
+<h3>Seed Round Target: $1.5M</h3>
+<table>
+<thead>
+<tr>
+<th>Use</th>
+<th>Amount</th>
+<th>%</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Product development (6 months)</td>
+<td>$500K</td>
+<td>33%</td>
+</tr>
+<tr>
+<td>Legal (securities + copyright + MSB)</td>
+<td>$150K</td>
+<td>10%</td>
+</tr>
+<tr>
+<td>Copyright ops team (12 months)</td>
+<td>$200K</td>
+<td>13%</td>
+</tr>
+<tr>
+<td>Marketing (launch + first 6 months)</td>
+<td>$250K</td>
+<td>17%</td>
+</tr>
+<tr>
+<td>Infrastructure + third-party services</td>
+<td>$100K</td>
+<td>7%</td>
+</tr>
+<tr>
+<td>Working capital / runway buffer</td>
+<td>$300K</td>
+<td>20%</td>
+</tr>
+</tbody>
+</table>
+<h3>Key Metrics for Investors</h3>
+<ul>
+<li>TAM: $45.5B (global music publishing)</li>
+<li>SAM: $3.2B (AI-generated music subset)</li>
+<li>SOM: $50M (Year 3 target)</li>
+<li>Take rate: 8% on trades + copyright filing margin</li>
+<li>LTV:CAC: 160:1 (projected)</li>
+<li>Gross margin: 65-78%</li>
+<li>Path to profitability: Month 14</li>
+</ul>
+<hr />
+<h2>Strategic Partnership: Stemsmiths.ai</h2>
+<p>HITX and Stemsmiths are symbiotic:</p>
+<ul>
+<li><strong>Stemsmiths</strong> solves the copyright eligibility problem (AI music can't be copyrighted; humanized AI music can)</li>
+<li><strong>HITX</strong> creates the financial incentive to humanize (if you can't trade it, why bother copyrighting it?)</li>
+<li><strong>Together:</strong> Create -&gt; Humanize -&gt; Copyright -&gt; Trade. Closed loop.</li>
+</ul>
+<p>Potential deal structure:
+- Revenue share on HITX registration fees for Stemsmiths-referred users
+- Stemsmiths "Humanize &amp; List" button that goes directly to HITX
+- Joint marketing and PR
+- Co-founders Doug Feirstein (Stemsmiths) and Peter Higney (HITX) already working together</p>
+<hr />
+<h2>Risk Factors</h2>
+<table>
+<thead>
+<tr>
+<th>Risk</th>
+<th>Severity</th>
+<th>Mitigation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SEC classifies rights as securities</td>
+<td>HIGH</td>
+<td>Pre-launch legal review, structure to avoid fractional ownership initially</td>
+</tr>
+<tr>
+<td>Copyright Office rejects AI-humanized works</td>
+<td>MEDIUM</td>
+<td>Stemsmiths process ensures substantial human contribution; document everything</td>
+</tr>
+<tr>
+<td>Low trading volume / liquidity</td>
+<td>HIGH</td>
+<td>Market makers, incentivized early traders, featured listings drive activity</td>
+</tr>
+<tr>
+<td>Copyright.gov API never launches</td>
+<td>LOW</td>
+<td>Manual filing is viable at scale; $50 margin covers labor cost</td>
+</tr>
+<tr>
+<td>Competitor enters market</td>
+<td>MEDIUM</td>
+<td>First-mover advantage, Stemsmiths exclusivity, copyright Office relationship</td>
+</tr>
+<tr>
+<td>AI music quality plateaus</td>
+<td>LOW</td>
+<td>Trend is accelerating; Suno/Udio improving rapidly</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>Milestones</h2>
+<table>
+<thead>
+<tr>
+<th>Date</th>
+<th>Milestone</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>May 2026</td>
+<td>Business plan finalized, legal counsel engaged</td>
+</tr>
+<tr>
+<td>Jun 2026</td>
+<td>Seed round opens</td>
+</tr>
+<tr>
+<td>Jul 2026</td>
+<td>CTO hired, development begins</td>
+</tr>
+<tr>
+<td>Aug 2026</td>
+<td>Copyright ops team in place, first test filings</td>
+</tr>
+<tr>
+<td>Sep 2026</td>
+<td>Beta launch (500 creators)</td>
+</tr>
+<tr>
+<td>Nov 2026</td>
+<td>Public launch</td>
+</tr>
+<tr>
+<td>Q1 2027</td>
+<td>5,000 songs registered, $5M trading volume</td>
+</tr>
+<tr>
+<td>Q2 2027</td>
+<td>Mobile app launch</td>
+</tr>
+<tr>
+<td>Q4 2027</td>
+<td>25,000 songs, Series A preparation</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>Summary</h2>
+<p>HITX turns AI-generated music into a tradable asset class. With Stemsmiths providing the humanization bridge, HITX handles copyright registration and creates the first liquid market for song publishing rights.</p>
+<p>The timing is right. The technology exists. The legal framework supports it. The market is waiting.</p>
+<hr />
+<p><em>Prepared by Peter Higney | HITX</em>
+<em>April 2026</em></p>
+</body>
+</html>

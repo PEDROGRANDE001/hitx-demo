@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HITX | Welcome</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0a0e17;--bg2:#111827;--card:#151c2c;--header:#0d1220;
+  --border:#1e2a3a;--row-hover:#1a2236;
+  --t1:#e5e7eb;--t2:#9ca3af;--t3:#6b7280;
+  --green:#10b981;--green-bg:rgba(16,185,129,.1);
+  --red:#ef4444;--red-bg:rgba(239,68,68,.1);
+  --blue:#3b82f6;--blue-bg:rgba(59,130,246,.1);
+  --amber:#f59e0b;--amber-bg:rgba(245,158,11,.1);
+  --purple:#8b5cf6;--cyan:#06b6d4;
+}
+body{font-family:'Inter',-apple-system,sans-serif;background:var(--bg);color:var(--t1);min-height:100vh}
+a{color:inherit;text-decoration:none}
+.mono{font-family:'JetBrains Mono',monospace}
+
+/* Nav */
+.nav{display:flex;align-items:center;justify-content:space-between;padding:12px 24px;background:var(--bg2);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:99}
+.nav-logo{display:flex;align-items:center;gap:10px}
+.nav-logo svg{width:28px;height:28px}
+.nav-logo .brand{font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:700;letter-spacing:2px;background:linear-gradient(135deg,var(--green),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.nav-logo .sub{font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:1.5px}
+.nav-links{display:flex;gap:4px}
+.nav-links a{color:var(--t2);font-size:13px;font-weight:500;padding:6px 14px;border-radius:6px;transition:.2s}
+.nav-links a:hover,.nav-links a.active{color:var(--t1);background:var(--card)}
+
+/* Layout */
+.container{max-width:900px;margin:0 auto;padding:40px 24px}
+
+/* Welcome header */
+.welcome-hd{text-align:center;margin-bottom:48px}
+.welcome-hd .greeting{font-size:14px;color:var(--t3);margin-bottom:8px}
+.welcome-hd h1{font-size:32px;font-weight:800;margin-bottom:8px}
+.welcome-hd p{font-size:14px;color:var(--t2);max-width:500px;margin:0 auto}
+
+/* Path cards */
+.paths{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:40px}
+.path-card{background:var(--card);border:2px solid var(--border);border-radius:16px;padding:32px;text-align:center;cursor:pointer;transition:all .3s;position:relative;overflow:hidden}
+.path-card::before{content:'';position:absolute;inset:0;opacity:0;transition:.3s}
+.path-card:hover{transform:translateY(-4px)}
+.path-card.buy:hover{border-color:var(--green);box-shadow:0 8px 40px rgba(16,185,129,.15)}
+.path-card.buy::before{background:radial-gradient(ellipse at center,rgba(16,185,129,.06),transparent 70%)}
+.path-card.sell:hover{border-color:var(--cyan);box-shadow:0 8px 40px rgba(6,182,212,.15)}
+.path-card.sell::before{background:radial-gradient(ellipse at center,rgba(6,182,212,.06),transparent 70%)}
+.path-card:hover::before{opacity:1}
+.path-icon{width:72px;height:72px;border-radius:16px;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:32px}
+.path-card.buy .path-icon{background:var(--green-bg);border:1px solid rgba(16,185,129,.2)}
+.path-card.sell .path-icon{background:var(--blue-bg);border:1px solid rgba(59,130,246,.2)}
+.path-title{font-size:20px;font-weight:800;margin-bottom:8px}
+.path-desc{font-size:13px;color:var(--t2);line-height:1.5;margin-bottom:20px}
+.path-features{text-align:left;margin-bottom:24px}
+.path-features li{font-size:12px;color:var(--t2);padding:6px 0;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;list-style:none}
+.path-features li:last-child{border-bottom:none}
+.path-features .check{color:var(--green);font-size:14px;flex-shrink:0}
+.path-btn{display:inline-block;padding:12px 32px;border-radius:10px;font-size:14px;font-weight:700;transition:.2s;border:none;cursor:pointer;font-family:inherit}
+.path-card.buy .path-btn{background:var(--green);color:#fff}
+.path-card.buy .path-btn:hover{background:#059669}
+.path-card.sell .path-btn{background:var(--blue);color:#fff}
+.path-card.sell .path-btn:hover{background:#2563eb}
+
+/* Quick stats */
+.quick-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:40px}
+.qs-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;text-align:center}
+.qs-val{font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:700;margin-bottom:2px}
+.qs-label{font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:.5px}
+
+/* Getting started checklist */
+.checklist{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:24px}
+.cl-title{font-size:14px;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.cl-item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+.cl-item:last-child{border-bottom:none}
+.cl-check{width:22px;height:22px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:12px;transition:.2s}
+.cl-check.done{background:var(--green);border-color:var(--green);color:#fff}
+.cl-text{flex:1}
+.cl-text .cl-label{font-size:13px;font-weight:600}
+.cl-text .cl-desc{font-size:11px;color:var(--t3);margin-top:2px}
+.cl-action{font-size:12px;font-weight:600;color:var(--cyan);cursor:pointer;padding:4px 12px;border-radius:6px;transition:.2s}
+.cl-action:hover{background:rgba(6,182,212,.1)}
+
+/* Footer */
+.footer{padding:20px 24px;background:var(--header);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;margin-top:40px}
+.footer span{font-size:11px;color:var(--t3)}
+.footer a{color:var(--green);text-decoration:none;font-weight:600}
+
+@media(max-width:768px){
+  .paths{grid-template-columns:1fr}
+  .quick-stats{grid-template-columns:1fr 1fr}
+  .nav-links{display:none}
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-logo">
+    <svg viewBox="0 0 28 28" fill="none"><rect width="28" height="28" rx="6" fill="url(#ng)"/><path d="M7 18L11 10L15 14L19 8L22 12" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><defs><linearGradient id="ng" x1="0" y1="0" x2="28" y2="28"><stop stop-color="#10b981"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs></svg>
+    <div><div class="brand">HITX</div><div class="sub">Song Rights Exchange</div></div>
+  </div>
+  <div class="nav-links">
+    <a href="home.html">Home</a>
+    <a href="index.html">Market</a>
+    <a href="portfolio.html">Portfolio</a>
+    <a href="copyright.html">Copyright</a>
+    <a href="account.html">My Account</a>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px">
+    <span style="font-size:12px;color:var(--t2)">Welcome,</span>
+    <span style="font-size:13px;font-weight:600;color:var(--t1)">Franka Stein</span>
+    <div style="width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--green),var(--cyan));display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff">FS</div>
+  </div>
+</nav>
+
+<div class="container">
+
+  <!-- WELCOME HEADER -->
+  <div class="welcome-hd">
+    <div class="greeting">👋 Welcome to HITX</div>
+    <h1>What would you like to do?</h1>
+    <p>You can buy song publishing rights as investments, or upload your own songs to copyright and sell. You can always switch between both.</p>
+  </div>
+
+  <!-- TWO PATHS -->
+  <div class="paths">
+    <!-- PATH A: BUY -->
+    <div class="path-card buy" onclick="window.location.href='index.html'">
+      <div class="path-icon">📈</div>
+      <div class="path-title">Browse the Exchange</div>
+      <div class="path-desc">Discover and invest in song publishing rights. Buy shares of songs you believe in.</div>
+      <ul class="path-features">
+        <li><span class="check">✓</span> Browse 2,800+ listed songs</li>
+        <li><span class="check">✓</span> AI-powered Success Scores</li>
+        <li><span class="check">✓</span> Real-time price tracking</li>
+        <li><span class="check">✓</span> Earn royalty revenue</li>
+      </ul>
+      <button class="path-btn">Enter Exchange →</button>
+    </div>
+
+    <!-- PATH B: SELL -->
+    <div class="path-card sell" onclick="window.location.href='copyright.html'">
+      <div class="path-icon">🎵</div>
+      <div class="path-title">Upload My Songs</div>
+      <div class="path-desc">Register copyrights, upload your music, and list publishing rights for sale on the exchange.</div>
+      <ul class="path-features">
+        <li><span class="check">✓</span> U.S. Copyright Office registration</li>
+        <li><span class="check">✓</span> $85 flat fee per song</li>
+        <li><span class="check">✓</span> Bulk upload support</li>
+        <li><span class="check">✓</span> Set your own price or auction</li>
+      </ul>
+      <button class="path-btn">Upload Songs →</button>
+    </div>
+  </div>
+
+  <!-- LIVE STATS -->
+  <div class="quick-stats">
+    <div class="qs-card">
+      <div class="qs-val" style="color:var(--t1)">2,847</div>
+      <div class="qs-label">Songs Listed</div>
+    </div>
+    <div class="qs-card">
+      <div class="qs-val" style="color:var(--green)">$14.2M</div>
+      <div class="qs-label">Total Volume</div>
+    </div>
+    <div class="qs-card">
+      <div class="qs-val" style="color:var(--t1)">891</div>
+      <div class="qs-label">Active Traders</div>
+    </div>
+    <div class="qs-card">
+      <div class="qs-val" style="color:var(--amber)">34%</div>
+      <div class="qs-label">Avg ROI</div>
+    </div>
+  </div>
+
+  <!-- GETTING STARTED -->
+  <div class="checklist">
+    <div class="cl-title">🚀 Getting Started</div>
+    <div class="cl-item">
+      <div class="cl-check done">✓</div>
+      <div class="cl-text">
+        <div class="cl-label">Create your account</div>
+        <div class="cl-desc">Email verified, profile set up</div>
+      </div>
+      <span style="font-size:11px;color:var(--green);font-weight:600">Complete</span>
+    </div>
+    <div class="cl-item">
+      <div class="cl-check"></div>
+      <div class="cl-text">
+        <div class="cl-label">Fund your wallet</div>
+        <div class="cl-desc">Add funds to start buying publishing rights</div>
+      </div>
+      <a class="cl-action" href="account.html">Add Funds →</a>
+    </div>
+    <div class="cl-item">
+      <div class="cl-check"></div>
+      <div class="cl-text">
+        <div class="cl-label">Explore the market</div>
+        <div class="cl-desc">Browse trending songs and AI Success Scores</div>
+      </div>
+      <a class="cl-action" href="index.html">Browse →</a>
+    </div>
+    <div class="cl-item">
+      <div class="cl-check"></div>
+      <div class="cl-text">
+        <div class="cl-label">Make your first trade</div>
+        <div class="cl-desc">Buy your first publishing rights position</div>
+      </div>
+      <a class="cl-action" href="index.html">Trade →</a>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">
+  <span>&copy; 2026 HITX. All rights reserved.</span>
+  <span>Powered by <a href="https://stemsmiths.ai">Stemsmiths</a></span>
+</div>
+
+</body>
+</html>

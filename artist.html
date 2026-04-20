@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HITX | Song Details</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0a0e17;--bg2:#111827;--card:#151c2c;--header:#0d1220;
+  --border:#1e2a3a;--row-hover:#1a2236;
+  --t1:#e5e7eb;--t2:#9ca3af;--t3:#6b7280;
+  --green:#10b981;--green-bg:rgba(16,185,129,.1);
+  --red:#ef4444;--red-bg:rgba(239,68,68,.1);
+  --blue:#3b82f6;--blue-bg:rgba(59,130,246,.1);
+  --amber:#f59e0b;--amber-bg:rgba(245,158,11,.1);
+  --purple:#8b5cf6;--cyan:#06b6d4;
+}
+body{font-family:'Inter',-apple-system,sans-serif;background:var(--bg);color:var(--t1);min-height:100vh}
+a{color:inherit;text-decoration:none}
+
+/* ── NAV ─────────────── */
+.nav{display:flex;align-items:center;justify-content:space-between;padding:12px 24px;background:var(--bg2);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:99}
+.nav-logo{display:flex;align-items:center;gap:10px}
+.nav-logo svg{width:28px;height:28px}
+.nav-logo .brand{font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:700;letter-spacing:2px;background:linear-gradient(135deg,var(--green),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.nav-logo .sub{font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:1.5px}
+.nav-links{display:flex;gap:4px}
+.nav-links a{color:var(--t2);font-size:13px;font-weight:500;padding:6px 14px;border-radius:6px;transition:.2s}
+.nav-links a:hover{color:var(--t1);background:var(--card)}
+
+/* ── UTILITY ─────────── */
+.container{max-width:1400px;margin:0 auto;padding:24px}
+.mono{font-family:'JetBrains Mono',monospace}
+.tag{display:inline-block;padding:3px 10px;border-radius:4px;font-size:11px;font-weight:600}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:24px}
+.card-hd{font-size:12px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between}
+.card-hd .rt{font-size:11px;color:var(--blue);text-transform:none;letter-spacing:0;cursor:pointer}
+.btn{padding:8px 20px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;transition:.2s;border:none;font-family:inherit}
+.btn-g{background:var(--green);color:#fff}.btn-g:hover{background:#059669}
+.btn-o{background:none;border:1px solid var(--border);color:var(--t2)}.btn-o:hover{border-color:var(--green);color:var(--green)}
+.btn-sm{padding:5px 14px;font-size:12px}
+.breadcrumb{display:flex;align-items:center;gap:8px;margin-bottom:20px;font-size:13px}
+.breadcrumb a{color:var(--t3)}.breadcrumb a:hover{color:var(--t1)}
+.breadcrumb .sep{color:var(--t3)}.breadcrumb .cur{color:var(--t1);font-weight:600}
+
+/* ── SONG HERO ───────── */
+.hero{display:grid;grid-template-columns:1fr 360px;border:1px solid var(--border);border-radius:16px;overflow:hidden;background:var(--card);margin-bottom:24px}
+.hero-left{display:flex;gap:0}
+.hero-art{width:360px;min-height:380px;display:flex;align-items:center;justify-content:center;font-size:100px;position:relative;flex-shrink:0;border-right:1px solid var(--border);overflow:hidden}
+.hero-art .bg{position:absolute;inset:0;opacity:.9}
+.hero-art .em{position:relative;z-index:1;filter:drop-shadow(0 8px 24px rgba(0,0,0,.5))}
+.hero-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
+.hero-info{padding:32px;display:flex;flex-direction:column;justify-content:center;flex:1}
+.hero-title{font-size:30px;font-weight:800;line-height:1.2;margin-bottom:4px}
+.hero-artist{font-size:14px;color:var(--t2);margin-bottom:14px}
+.hero-artist a{color:var(--cyan);font-weight:600}.hero-artist a:hover{text-decoration:underline}
+.hero-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+.hero-meta{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.meta-box{padding:10px 14px;background:var(--header);border-radius:8px;border:1px solid var(--border)}
+.meta-label{font-size:9px;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px}
+.meta-val{font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:700}
+
+/* ── TRADE PANEL ─────── */
+.trade{padding:28px;background:var(--header);border-left:1px solid var(--border);display:flex;flex-direction:column;align-items:center;gap:16px}
+.ring{position:relative;width:150px;height:150px;margin-bottom:4px}
+.ring svg{width:150px;height:150px;transform:rotate(-90deg)}
+.ring-val{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-family:'JetBrains Mono',monospace;font-size:42px;font-weight:800}
+.ring-lbl{font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:1px;font-weight:600;text-align:center;margin-bottom:4px}
+.factors{width:100%}
+.factor{display:flex;align-items:center;gap:6px;font-size:11px;padding:3px 0}
+.factor-nm{color:var(--t3);width:80px;flex-shrink:0}
+.factor-bar{flex:1;height:4px;background:var(--border);border-radius:2px;overflow:hidden}
+.factor-fill{height:100%;border-radius:2px}
+.factor-v{font-family:'JetBrains Mono',monospace;font-weight:600;width:26px;text-align:right}
+.trade-price{display:flex;align-items:flex-end;gap:8px;width:100%}
+.trade-price .amt{font-family:'JetBrains Mono',monospace;font-size:34px;font-weight:800;line-height:1}
+.trade-price .chg{font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:700;padding-bottom:4px}
+.pub-wrap{width:100%}
+.pub-row{display:flex;justify-content:space-between;margin-bottom:5px}
+.pub-lbl{font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.5px}
+.pub-val{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700}
+.pub-bar{width:100%;height:10px;background:var(--border);border-radius:5px;overflow:hidden}
+.pub-fill{height:100%;border-radius:5px;transition:.4s}
+.bid-btn{width:100%;padding:14px;font-size:15px;font-weight:700;border-radius:10px;border:none;cursor:pointer;font-family:inherit;background:linear-gradient(135deg,var(--green),#059669);color:#fff;box-shadow:0 4px 16px rgba(16,185,129,.3);transition:.2s}
+.bid-btn:hover{transform:translateY(-1px);box-shadow:0 6px 24px rgba(16,185,129,.4)}
+
+/* ── BID SLIDER ─────── */
+.bid-panel{width:100%;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)}
+.bid-slider-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.bid-slider-label{font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.5px}
+.bid-slider-pct{font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:800;color:var(--cyan)}
+.bid-slider-wrap{position:relative;width:100%;margin:8px 0}
+.bid-slider{-webkit-appearance:none;width:100%;height:8px;border-radius:4px;background:var(--border);outline:none;cursor:pointer;position:relative;z-index:1}
+.bid-slider::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--cyan);border:3px solid var(--bg);box-shadow:0 2px 8px rgba(6,182,212,.4);cursor:grab}
+.bid-slider::-webkit-slider-thumb:active{cursor:grabbing;transform:scale(1.1)}
+.bid-slider-track{position:absolute;top:50%;transform:translateY(-50%);left:0;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--cyan),var(--green));pointer-events:none;z-index:0}
+.bid-est{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
+.bid-est-label{font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.5px}
+.bid-est-val{font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:800;color:var(--green)}
+.bid-input-wrap{margin-top:12px}
+.bid-input-label{font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.bid-input{width:100%;padding:10px 12px;font-family:'JetBrains Mono',monospace;font-size:16px;font-weight:700;color:var(--t1);background:var(--bg);border:1px solid var(--border);border-radius:8px;outline:none;transition:.2s}
+.bid-input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(6,182,212,.15)}
+.bid-input::placeholder{color:var(--t3);font-weight:400}
+.trade-btns{display:flex;gap:8px;width:100%}
+.trade-btns .btn-o{flex:1}
+
+/* ── PRICE STRIP ─────── */
+.strip{display:flex;align-items:center;gap:20px;padding:14px 24px;background:var(--header);border-top:1px solid var(--border);border-radius:0 0 16px 16px;border:1px solid var(--border);border-top:none;margin-top:-1px;margin-bottom:24px}
+.strip-stats{display:flex;gap:20px;flex-shrink:0}
+.strip-stat{text-align:center}
+.strip-stat-l{font-size:9px;color:var(--t3);text-transform:uppercase;letter-spacing:.3px}
+.strip-stat-v{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;margin-top:1px}
+.strip-chart{flex:1;height:50px}
+
+/* ── SONG SWITCHER ───── */
+.switcher{display:flex;gap:10px;overflow-x:auto;padding:4px 0;margin-bottom:24px}
+.sw-chip{flex-shrink:0;display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--header);border:1px solid var(--border);border-radius:10px;cursor:pointer;transition:.2s}
+.sw-chip:hover{border-color:var(--green);background:var(--card)}
+.sw-chip.on{border-color:var(--green);background:var(--green-bg)}
+.sw-chip .art{font-size:22px}
+.sw-chip .nm{font-size:13px;font-weight:600;white-space:nowrap}
+.sw-chip .sc{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700}
+
+/* ── TABLE ───────────── */
+table{width:100%;border-collapse:collapse}
+thead th{padding:10px 14px;text-align:left;font-size:11px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border)}
+tbody tr{border-bottom:1px solid var(--border);transition:.15s;cursor:pointer}
+tbody tr:hover{background:var(--row-hover)}
+tbody td{padding:12px 14px;font-size:13px;vertical-align:middle}
+
+/* ── ORDER BOOK ──────── */
+.ob-row{display:flex;align-items:center;padding:7px 0;border-bottom:1px solid var(--border);font-family:'JetBrains Mono',monospace;font-size:12px}
+.ob-row:last-child{border-bottom:none}
+
+/* ── DIVIDER ─────────── */
+.divider{display:flex;align-items:center;gap:16px;margin:40px 0 24px}
+.divider-line{flex:1;height:1px;background:var(--border)}
+.divider-text{font-size:12px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:1.5px;white-space:nowrap}
+
+/* ── ARTIST COMPACT ──── */
+.a-header{display:flex;align-items:flex-start;gap:20px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:24px}
+.a-photo{width:80px;height:80px;border-radius:12px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:36px;border:2px solid var(--border)}
+.a-info{flex:1}
+.a-name{font-size:22px;font-weight:800;margin-bottom:2px}
+.a-tagline{font-size:13px;color:var(--t2);margin-bottom:8px}
+.a-bio{font-size:13px;color:var(--t2);line-height:1.7;margin-top:12px}
+.a-actions{display:flex;flex-direction:column;gap:8px}
+
+/* ── SOCIAL BAR ──────── */
+.soc{display:flex;align-items:center;gap:10px;padding:14px 16px;background:var(--header);border-radius:10px;border:1px solid var(--border)}
+.soc-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px}
+.soc-name{font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.5px}
+.soc-count{font-family:'JetBrains Mono',monospace;font-size:16px;font-weight:700}
+.soc-growth{font-family:'JetBrains Mono',monospace;font-size:11px}
+
+/* ── TOUR ────────────── */
+.tour{display:flex;align-items:center;gap:16px;padding:14px 0;border-bottom:1px solid var(--border)}
+.tour:last-child{border-bottom:none}
+.tour-box{width:52px;height:52px;border-radius:10px;background:var(--header);border:1px solid var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0}
+.tour-mo{font-size:10px;color:var(--t3);text-transform:uppercase;font-weight:600}
+.tour-dy{font-size:18px;font-weight:700;font-family:'JetBrains Mono',monospace}
+.tour-info{flex:1}
+.tour-ven{font-size:14px;font-weight:600}
+.tour-city{font-size:12px;color:var(--t3);margin-top:2px}
+
+/* ── PRESS ───────────── */
+.press{padding:14px 0;border-bottom:1px solid var(--border)}
+.press:last-child{border-bottom:none}
+.press-src{font-size:11px;color:var(--blue);font-weight:600;text-transform:uppercase;letter-spacing:.3px;margin-bottom:4px}
+.press-ttl{font-size:14px;font-weight:600;margin-bottom:4px;cursor:pointer}
+.press-ttl:hover{color:var(--blue)}
+.press-dt{font-size:11px;color:var(--t3)}
+.press-snip{font-size:12px;color:var(--t2);margin-top:6px;line-height:1.5}
+
+/* ── SONG CARD ───────── */
+.sc{background:var(--header);border:1px solid var(--border);border-radius:10px;padding:16px;transition:.2s;cursor:pointer}
+.sc:hover{border-color:var(--blue);background:var(--card)}
+.sc-art{width:100%;aspect-ratio:1;border-radius:8px;margin-bottom:12px;display:flex;align-items:center;justify-content:center;font-size:36px}
+.sc-title{font-size:14px;font-weight:600;margin-bottom:2px}
+.sc-meta{font-size:11px;color:var(--t3)}
+.sc-price{font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:700;margin-top:8px}
+.sc-row{display:flex;justify-content:space-between;align-items:center;margin-top:4px}
+
+/* ── AUDIO PLAYER ────── */
+.audio-player{background:var(--header);border:1px solid var(--border);border-radius:12px;padding:16px 20px;margin-bottom:20px}
+.ap-top{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.ap-play{width:44px;height:44px;border-radius:50%;border:none;background:linear-gradient(135deg,var(--green),#059669);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.2s;flex-shrink:0;box-shadow:0 4px 16px rgba(16,185,129,.3)}
+.ap-play:hover{transform:scale(1.08);box-shadow:0 6px 24px rgba(16,185,129,.4)}
+.ap-play.playing{background:linear-gradient(135deg,var(--amber),#d97706)}
+.ap-play svg{width:18px;height:18px}
+.ap-info{flex:1;min-width:0}
+.ap-now{font-size:12px;color:var(--green);font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.ap-songname{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ap-waveform{width:100%;height:48px;position:relative;cursor:pointer;border-radius:6px;overflow:hidden}
+.ap-waveform canvas{width:100%;height:100%}
+.ap-wave-progress{position:absolute;top:0;left:0;height:100%;background:rgba(16,185,129,.15);pointer-events:none;transition:width .1s linear}
+.ap-times{display:flex;justify-content:space-between;margin-top:6px}
+.ap-times span{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--t3)}
+.ap-vol{display:flex;align-items:center;gap:6px}
+.ap-vol svg{width:16px;height:16px;color:var(--t3)}
+.ap-vol input{width:60px;height:4px;-webkit-appearance:none;background:var(--border);border-radius:2px;outline:none}
+.ap-vol input::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:var(--green);cursor:pointer}
+
+/* ── FOOTER ──────────── */
+.footer{padding:20px 24px;background:var(--header);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;margin-top:40px}
+.footer span{font-size:11px;color:var(--t3)}
+.footer a{color:var(--green);text-decoration:none;font-weight:600}
+
+/* ── GRIDS ───────────── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px}
+.g5{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+.g6{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+
+/* ── MODAL ────────────── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);z-index:999;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:.2s}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:32px;max-width:480px;width:90%;position:relative}
+.modal-close{position:absolute;top:12px;right:16px;background:none;border:none;color:var(--t3);font-size:20px;cursor:pointer;padding:4px 8px;border-radius:6px}
+.modal-close:hover{color:var(--t1);background:var(--header)}
+.modal h3{font-size:18px;font-weight:700;margin-bottom:16px}
+.cls-row{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+.cls-row:last-child{border-bottom:none}
+.cls-badge{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:800;flex-shrink:0;border:2px solid}
+.cls-info-title{font-size:14px;font-weight:600;margin-bottom:2px}
+.cls-info-desc{font-size:12px;color:var(--t2);line-height:1.5}
+
+@media(max-width:1100px){.hero{grid-template-columns:1fr 320px}.hero-art{width:220px}}
+@media(max-width:768px){
+  .hero{grid-template-columns:1fr}
+  .hero-left{flex-direction:column}
+  .hero-art{width:100%;min-height:180px;border-right:none;border-bottom:1px solid var(--border)}
+  .trade{border-left:none;border-top:1px solid var(--border)}
+  .hero-meta{grid-template-columns:1fr 1fr}
+  .g2,.g3,.g5,.g6{grid-template-columns:1fr}
+  .nav-links{display:none}
+  .strip{flex-direction:column}
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-logo">
+    <svg viewBox="0 0 28 28" fill="none"><rect width="28" height="28" rx="6" fill="url(#ng)"/><path d="M7 18L11 10L15 14L19 8L22 12" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><defs><linearGradient id="ng" x1="0" y1="0" x2="28" y2="28"><stop stop-color="#10b981"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs></svg>
+    <div><div class="brand">HITX</div><div class="sub">Song Rights Exchange</div></div>
+  </div>
+  <div class="nav-links">
+    <a href="home.html">Home</a>
+    <a href="index.html">Market</a>
+    <a href="#">Watchlist</a>
+    <a href="portfolio.html">Portfolio</a>
+    <a href="#">Analytics</a>
+    <a href="copyright.html">Copyright</a>
+    <a href="account.html">My Account</a>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px">
+    <span style="font-size:12px;color:var(--t2)">Welcome,</span>
+    <span style="font-size:13px;font-weight:600;color:var(--t1)">Franka Stein</span>
+    <div style="width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--green),var(--cyan));display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;margin-left:2px">FS</div>
+    <button class="btn btn-g btn-sm">+ List a Song</button>
+  </div>
+</nav>
+
+<div class="modal-overlay" id="clsModal" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="modal">
+    <button class="modal-close" onclick="document.getElementById('clsModal').classList.remove('open')">&times;</button>
+    <h3>Distribution Class</h3>
+    <p style="font-size:13px;color:var(--t2);margin-bottom:16px;line-height:1.5">Distribution Class indicates how widely a song is available across streaming platforms and media channels. It directly impacts the HITX Success Score.</p>
+    <div class="cls-row">
+      <div class="cls-badge" style="color:var(--green);border-color:var(--green);background:var(--green-bg)">A</div>
+      <div><div class="cls-info-title" style="color:var(--green)">International</div><div class="cls-info-desc">30+ platforms worldwide including Spotify, Apple Music, Amazon, Tidal, Deezer, YouTube Music, and international services.</div></div>
+    </div>
+    <div class="cls-row">
+      <div class="cls-badge" style="color:var(--blue);border-color:var(--blue);background:var(--blue-bg)">B</div>
+      <div><div class="cls-info-title" style="color:var(--blue)">Domestic</div><div class="cls-info-desc">US-only distribution across major platforms. Strong domestic reach but limited international presence.</div></div>
+    </div>
+    <div class="cls-row">
+      <div class="cls-badge" style="color:var(--amber);border-color:var(--amber);background:var(--amber-bg)">C</div>
+      <div><div class="cls-info-title" style="color:var(--amber)">Minimal</div><div class="cls-info-desc">Fewer than 10 channels. Limited reach, typically self-distributed or early-stage releases.</div></div>
+    </div>
+    <div class="cls-row">
+      <div class="cls-badge" style="color:var(--red);border-color:var(--red);background:var(--red-bg)">D</div>
+      <div><div class="cls-info-title" style="color:var(--red)">No Distribution</div><div class="cls-info-desc">Not currently distributed on any platform. Rights fully available for acquisition and distribution deals.</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="container" id="root"></div>
+
+<div class="footer">
+  <span>&copy; 2026 HITX. All rights reserved.</span>
+  <span>Powered by <a href="https://stemsmiths.ai">Stemsmiths</a></span>
+</div>
+
+<script>
+const DB = {
+  "aura": {
+    name:"AURA", real:"Aria Chen", photo:"🌌", pic:"aura-photo.png",
+    grad:"linear-gradient(135deg,#0891b2,#8b5cf6)",
+    genre:"Electronic", gc:"cyan",
+    tag:"Synthwave producer, visual artist, and sound architect from Los Angeles",
+    bio:"AURA (born Aria Chen, 1994, Shanghai) is an electronic music producer and visual artist based in Los Angeles. After studying audio engineering at Berklee, she spent three years scoring independent films before pivoting to AI-assisted music production in 2024. Her signature sound blends retro synthwave textures with modern production techniques, using Suno for initial compositions and Stemsmiths musicians to add organic warmth.",
+    loc:"Los Angeles, CA", since:"Jan 2026",
+    social:{ instagram:{n:"284K",g:"+12.3%"}, tiktok:{n:"1.2M",g:"+34.7%"}, x:{n:"89K",g:"+5.1%"}, youtube:{n:"156K",g:"+18.9%"}, spotify:{n:"423K",g:"+22.4%"}, facebook:{n:"67K",g:"+3.2%"} },
+    stats:{ listed:6, sales:"$48,200", score:87, portfolio:"$72,400", bids:89, listeners:"423K" },
+    songs:[
+      { id:"midnight-protocol",t:"Midnight Protocol",art:"🌌",genre:"Electronic",score:94,price:12500,chg:8.4,pub:100,status:"listed",cr:"registered",cls:"A",vol:"847",hBid:13200,lAsk:12500,publ:"AURA Music LLC",bpm:128,key:"Am",dur:"4:32",rel:"Mar 1, 2026",streams:"2.4M",playlists:342,radio:89,sync:3,f:{social:92,streaming:96,engage:88,distro:95,copyright:100}},
+      { id:"neon-highways",t:"Neon Highways",art:"🛣️",genre:"Electronic",score:83,price:3400,chg:-2.1,pub:40,status:"listed",cr:"registered",cls:"A",vol:"312",hBid:3600,lAsk:3400,publ:"AURA Music LLC",bpm:120,key:"Cm",dur:"5:11",rel:"Feb 14, 2026",streams:"890K",playlists:156,radio:34,sync:1,f:{social:82,streaming:85,engage:78,distro:90,copyright:100}},
+      { id:"crystal-clear",t:"Crystal Clear",art:"💎",genre:"Electronic",score:58,price:800,chg:31.2,pub:100,status:"listed",cr:"pending",cls:"C",vol:"124",hBid:850,lAsk:800,publ:"Self-Published",bpm:136,key:"F#m",dur:"3:48",rel:"Apr 2, 2026",streams:"124K",playlists:28,radio:2,sync:0,f:{social:62,streaming:45,engage:72,distro:60,copyright:50}},
+      { id:"digital-rain",t:"Digital Rain",art:"🌧️",genre:"Ambient",score:72,price:1800,chg:5.6,pub:75,status:"listed",cr:"registered",cls:"B",vol:"203",hBid:1900,lAsk:1800,publ:"AURA Music LLC",bpm:90,key:"Dm",dur:"6:22",rel:"Jan 20, 2026",streams:"456K",playlists:89,radio:12,sync:2,f:{social:70,streaming:72,engage:68,distro:80,copyright:100}},
+      { id:"pulse-width",t:"Pulse Width",art:"📡",genre:"Electronic",score:null,price:null,chg:null,pub:100,status:"unreleased",cr:"pending"},
+      { id:"synthetic-dreams",t:"Synthetic Dreams",art:"💤",genre:"Chillwave",score:null,price:null,chg:null,pub:100,status:"catalog",cr:"registered"}
+    ],
+    tour:[
+      {mo:"MAY",dy:"3",ven:"Echoplex",city:"Los Angeles, CA",st:"On Sale",sc:"var(--green)"},
+      {mo:"MAY",dy:"17",ven:"Elsewhere",city:"Brooklyn, NY",st:"Sold Out",sc:"var(--red)"},
+      {mo:"JUN",dy:"8",ven:"Printworks",city:"London, UK",st:"On Sale",sc:"var(--green)"},
+      {mo:"JUN",dy:"21",ven:"Berghain",city:"Berlin, DE",st:"Announced",sc:"var(--amber)"},
+      {mo:"JUL",dy:"12",ven:"Movement Festival",city:"Detroit, MI",st:"Confirmed",sc:"var(--blue)"}
+    ],
+    press:[
+      {src:"Pitchfork",ttl:"AURA's 'Midnight Protocol' Proves AI Music Can Have Soul",dt:"Apr 15, 2026",snip:"The LA-based producer's latest single scored a 94 on HITX's Success Score, making it the highest-rated electronic track on the platform."},
+      {src:"Billboard",ttl:"How AI Music Producers Are Building Real Careers on HITX",dt:"Apr 8, 2026",snip:"AURA leads a new wave of creators who use AI tools for composition but insist on human performance."},
+      {src:"The Verge",ttl:"The Copyright Question: Inside HITX's Publishing Rights Exchange",dt:"Mar 28, 2026",snip:"Featured artist AURA explains why she registers every track with the US Copyright Office through HITX's integrated pipeline."},
+      {src:"DJ Mag",ttl:"Top 20 Electronic Artists to Watch in 2026",dt:"Mar 15, 2026",snip:"AURA lands at #7. Her blend of retro-futurism and AI-assisted production is pushing boundaries."}
+    ],
+    perf:[
+      {ev:"SXSW 2026",dt:"Mar 14, 2026",loc:"Austin, TX",att:"1,200"},
+      {ev:"Boiler Room LA",dt:"Feb 22, 2026",loc:"Los Angeles, CA",att:"800"},
+      {ev:"Art Basel After Dark",dt:"Dec 5, 2025",loc:"Miami, FL",att:"2,500"}
+    ]
+  },
+  "jax-rivers": {
+    name:"Jax Rivers", real:"Jaxon Rivera", photo:"💰", pic:"jax-photo.png",
+    grad:"linear-gradient(135deg,#d97706,#f59e0b)",
+    genre:"Hip-Hop", gc:"amber",
+    tag:"Hip-hop producer and lyricist from Atlanta with a golden ear for hooks",
+    bio:"Jax Rivers (born Jaxon Rivera, 1998, Atlanta) started producing beats in his bedroom at 15. After the AI music revolution, he was one of the first hip-hop producers to embrace Suno for chord progressions, then layer real instrumentation through Stemsmiths. His track 'Goldmine' caught fire on TikTok before being listed on HITX, where it scored 91 and attracted institutional bidders within 48 hours.",
+    loc:"Atlanta, GA", since:"Feb 2026",
+    social:{ instagram:{n:"412K",g:"+18.7%"}, tiktok:{n:"2.1M",g:"+42.3%"}, x:{n:"134K",g:"+9.8%"}, youtube:{n:"89K",g:"+15.2%"}, spotify:{n:"678K",g:"+28.1%"}, facebook:{n:"45K",g:"+2.1%"} },
+    stats:{ listed:4, sales:"$32,100", score:82, portfolio:"$54,800", bids:124, listeners:"678K" },
+    songs:[
+      { id:"goldmine",t:"Goldmine",art:"💰",genre:"Hip-Hop",score:91,price:8750,chg:12.1,pub:50,status:"listed",cr:"registered",cls:"A",vol:"1,247",hBid:9100,lAsk:8750,publ:"Rivers Music Group",bpm:95,key:"Gm",dur:"3:44",rel:"Feb 15, 2026",streams:"4.1M",playlists:567,radio:124,sync:5,f:{social:95,streaming:92,engage:90,distro:88,copyright:100}},
+      { id:"break-the-algorithm",t:"Break the Algorithm",art:"🤖",genre:"Hip-Hop",score:76,price:2800,chg:-4.5,pub:100,status:"listed",cr:"registered",cls:"B",vol:"456",hBid:2900,lAsk:2800,publ:"Rivers Music Group",bpm:140,key:"Cm",dur:"3:22",rel:"Mar 5, 2026",streams:"1.2M",playlists:234,radio:56,sync:2,f:{social:80,streaming:75,engage:72,distro:82,copyright:100}},
+      { id:"dirty-south-lemonade",t:"Dirty South Lemonade",art:"🍋",genre:"Hip-Hop",score:70,price:3600,chg:9.4,pub:100,status:"listed",cr:"registered",cls:"B",vol:"389",hBid:3700,lAsk:3600,publ:"Rivers Music Group",bpm:88,key:"Eb",dur:"4:08",rel:"Mar 18, 2026",streams:"780K",playlists:178,radio:38,sync:1,f:{social:74,streaming:68,engage:70,distro:75,copyright:100}},
+      { id:"404-not-found",t:"404 Not Found",art:"💀",genre:"Hip-Hop",score:34,price:275,chg:45.8,pub:100,status:"listed",cr:"pending",cls:"D",vol:"67",hBid:300,lAsk:275,publ:"Self-Published",bpm:110,key:"Bbm",dur:"2:56",rel:"Apr 10, 2026",streams:"18K",playlists:4,radio:0,sync:0,f:{social:42,streaming:15,engage:55,distro:30,copyright:50}},
+      { id:"stack-overflow",t:"Stack Overflow",art:"📚",genre:"Hip-Hop",score:null,price:null,chg:null,pub:100,status:"catalog",cr:"registered"},
+      { id:"paper-planes-redux",t:"Paper Planes Redux",art:"✈️",genre:"Hip-Hop",score:null,price:null,chg:null,pub:100,status:"unreleased",cr:"pending"}
+    ],
+    tour:[
+      {mo:"MAY",dy:"10",ven:"The Tabernacle",city:"Atlanta, GA",st:"Sold Out",sc:"var(--red)"},
+      {mo:"MAY",dy:"24",ven:"Webster Hall",city:"New York, NY",st:"On Sale",sc:"var(--green)"},
+      {mo:"JUN",dy:"1",ven:"The Novo",city:"Los Angeles, CA",st:"On Sale",sc:"var(--green)"},
+      {mo:"JUL",dy:"5",ven:"Rolling Loud",city:"Miami, FL",st:"Confirmed",sc:"var(--blue)"}
+    ],
+    press:[
+      {src:"Complex",ttl:"Jax Rivers: The Atlanta Producer Turning AI Beats Into Gold",dt:"Apr 12, 2026",snip:"'Goldmine' didn't just top the charts on HITX—it proved that AI-assisted hip-hop production is a legitimate art form."},
+      {src:"XXL",ttl:"2026 Freshman Class: 10 New Artists to Watch",dt:"Mar 20, 2026",snip:"Jax Rivers makes the list at #4 with his innovative approach to blending AI composition with live instrumentation."},
+      {src:"Hypebeast",ttl:"The Business of Beats: How HITX Is Changing Music Ownership",dt:"Mar 5, 2026",snip:"Jax Rivers sold 50% of his 'Goldmine' publishing for $4,375 within 72 hours of listing."}
+    ],
+    perf:[
+      {ev:"A3C Festival",dt:"Mar 22, 2026",loc:"Atlanta, GA",att:"3,500"},
+      {ev:"SXSW Hip-Hop Showcase",dt:"Mar 13, 2026",loc:"Austin, TX",att:"900"}
+    ]
+  }
+};
+
+// ── INIT ────────────────────────────────
+const params = new URLSearchParams(location.search);
+const slug = params.get('id') || 'aura';
+const ar = DB[slug] || DB['aura'];
+const listed = ar.songs.filter(s => s.status === 'listed');
+
+let song = listed[0];
+const sp = params.get('song');
+if (sp) { const m = ar.songs.find(s => s.id === sp); if (m && m.f) song = m; }
+if (!song.f) song = listed.reduce((a,b) => (a.score||0) > (b.score||0) ? a : b, listed[0]);
+
+function go(id) {
+  const u = new URL(location);
+  u.searchParams.set('song', id);
+  location.href = u;
+}
+
+// ── HELPERS ─────────────────────────────
+const $ = v => v >= 0;
+const cc = v => $(v) ? 'var(--green)' : 'var(--red)';
+const ca = v => $(v) ? '▲' : '▼';
+const sc = v => v >= 75 ? 'var(--green)' : v >= 50 ? 'var(--amber)' : 'var(--red)';
+const sb = v => v >= 75 ? 'var(--green-bg)' : v >= 50 ? 'var(--amber-bg)' : 'var(--red-bg)';
+const pc = v => v === 100 ? 'var(--green)' : v >= 50 ? 'var(--blue)' : 'var(--amber)';
+const fmt = v => typeof v === 'number' ? v.toLocaleString() : v;
+
+const socIcons = {
+  instagram:{i:"📸",c:"#e1306c",b:"rgba(225,48,108,.1)"},
+  tiktok:{i:"🎵",c:"#00f2ea",b:"rgba(0,242,234,.1)"},
+  x:{i:"𝕏",c:"#fff",b:"rgba(255,255,255,.05)"},
+  youtube:{i:"▶",c:"#ff0000",b:"rgba(255,0,0,.1)"},
+  spotify:{i:"🎧",c:"#1db954",b:"rgba(29,185,84,.1)"},
+  facebook:{i:"f",c:"#1877f2",b:"rgba(24,119,242,.1)"}
+};
+const fLbl = {social:"Social Reach",streaming:"Streaming",engage:"Engagement",distro:"Distribution",copyright:"Copyright"};
+const fClr = {social:"var(--purple)",streaming:"var(--cyan)",engage:"var(--blue)",distro:"var(--amber)",copyright:"var(--green)"};
+
+// ── RENDER ──────────────────────────────
+function render() {
+  const s = song;
+  const circ = 2 * Math.PI * 58;
+  const off = circ - (s.score / 100) * circ;
+  const crTag = s.cr === 'registered'
+    ? '<span class="tag" style="background:var(--green-bg);color:var(--green)">✓ Registered</span>'
+    : '<span class="tag" style="background:var(--amber-bg);color:var(--amber)">⏳ Pending</span>';
+
+  // Order book
+  const bids = [
+    {p:s.hBid, q:"5%", tot:(s.hBid*.05)|0},
+    {p:(s.hBid*.97)|0, q:"10%", tot:(s.hBid*.97*.10)|0},
+    {p:(s.hBid*.94)|0, q:"15%", tot:(s.hBid*.94*.15)|0},
+    {p:(s.hBid*.90)|0, q:"25%", tot:(s.hBid*.90*.25)|0}
+  ];
+  const asks = [
+    {p:s.lAsk, q:"10%", tot:(s.lAsk*.10)|0},
+    {p:(s.lAsk*1.03)|0, q:"5%", tot:(s.lAsk*1.03*.05)|0},
+    {p:(s.lAsk*1.06)|0, q:"20%", tot:(s.lAsk*1.06*.20)|0}
+  ];
+
+  document.getElementById('root').innerHTML = `
+    <div class="breadcrumb">
+      <a href="index.html">Market</a><span class="sep">/</span>
+      <a href="artist.html?id=${slug}">${ar.name}</a><span class="sep">/</span>
+      <span class="cur">${s.t}</span>
+    </div>
+
+    <!-- ══════════ THE TRADE ══════════ -->
+    <div class="hero">
+      <div class="hero-left">
+        <div class="hero-art">
+          <div class="bg" style="background:${ar.grad}"></div>
+          ${ar.pic ? `<img src="${ar.pic}" alt="${ar.name}">` : `<span class="em">${s.art}</span>`}
+        </div>
+        <div class="hero-info">
+          <div class="hero-title">${s.t}</div>
+          <div class="hero-artist">by <a href="#research">${ar.name}</a> <span style="color:var(--t3);margin-left:6px">${ar.real}</span></div>
+          <div class="hero-tags">
+            <span class="tag" style="background:${s.cls==='A'?'var(--green-bg)':s.cls==='B'?'var(--blue-bg)':s.cls==='C'?'var(--amber-bg)':'var(--red-bg)'};color:${s.cls==='A'?'var(--green)':s.cls==='B'?'var(--blue)':s.cls==='C'?'var(--amber)':'var(--red)'};font-size:12px;font-weight:700;padding:4px 12px">Class ${s.cls} &mdash; ${s.cls==='A'?'International':s.cls==='B'?'Domestic':s.cls==='C'?'Minimal (<10)':'No Distribution'} <span style="cursor:pointer;margin-left:4px;display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:rgba(255,255,255,.15);font-size:10px;font-weight:700;opacity:.8" onclick="event.stopPropagation();document.getElementById('clsModal').classList.add('open')">?</span></span>
+            <span class="tag" style="background:rgba(6,182,212,.1);color:var(--${ar.gc})">${s.genre}</span>
+            ${crTag}
+            <span class="tag" style="background:rgba(255,255,255,.05);color:var(--t2)">${s.bpm} BPM</span>
+            <span class="tag" style="background:rgba(255,255,255,.05);color:var(--t2)">Key: ${s.key}</span>
+            <span class="tag" style="background:rgba(255,255,255,.05);color:var(--t2)">${s.dur}</span>
+          </div>
+          <!-- AUDIO PLAYER -->
+          <div class="audio-player" id="audioPlayer">
+            <div class="ap-top">
+              <button class="ap-play" id="apPlayBtn" onclick="toggleAudioPlayer()">
+                <svg viewBox="0 0 24 24" fill="currentColor" id="apIcon"><polygon points="8,5 19,12 8,19"/></svg>
+              </button>
+              <div class="ap-info">
+                <div class="ap-now">♪ Preview Track</div>
+                <div class="ap-songname">${s.t} - ${ar.name}</div>
+              </div>
+              <div class="ap-vol">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+                <input type="range" min="0" max="100" value="70" oninput="setVolume(this.value)">
+              </div>
+            </div>
+            <div class="ap-waveform" id="apWaveform" onclick="seekAudio(event)">
+              <canvas id="waveCanvas" height="48"></canvas>
+              <div class="ap-wave-progress" id="apProgress"></div>
+            </div>
+            <div class="ap-times">
+              <span id="apTimeLeft">0:00</span>
+              <span style="color:var(--t2);font-size:10px">30 SEC PREVIEW</span>
+              <span id="apTimeRight">0:30</span>
+            </div>
+          </div>
+
+          <div class="hero-meta">
+            <div class="meta-box"><div class="meta-label">Streams</div><div class="meta-val" style="color:var(--cyan)">${s.streams}</div></div>
+            <div class="meta-box"><div class="meta-label">Playlists</div><div class="meta-val" style="color:var(--purple)">${fmt(s.playlists)}</div></div>
+            <div class="meta-box"><div class="meta-label">Radio Spins</div><div class="meta-val" style="color:var(--amber)">${fmt(s.radio)}</div></div>
+            <div class="meta-box"><div class="meta-label">Sync Licenses</div><div class="meta-val" style="color:var(--blue)">${s.sync}</div></div>
+            <div class="meta-box"><div class="meta-label">Publisher</div><div class="meta-val" style="font-size:12px;color:var(--t1)">${s.publ}</div></div>
+            <div class="meta-box"><div class="meta-label">Released</div><div class="meta-val" style="font-size:12px;color:var(--t1)">${s.rel}</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="trade">
+        <div class="ring-lbl">HITX SUCCESS SCORE</div>
+        <div class="ring">
+          <svg viewBox="0 0 150 150">
+            <circle cx="75" cy="75" r="58" stroke="var(--border)" stroke-width="8" fill="none"/>
+            <circle cx="75" cy="75" r="58" stroke="${sc(s.score)}" stroke-width="8" fill="none"
+              stroke-dasharray="${circ}" stroke-dashoffset="${off}" stroke-linecap="round"/>
+          </svg>
+          <div class="ring-val" style="color:${sc(s.score)}">${s.score}</div>
+        </div>
+        <div class="factors">
+          ${Object.entries(s.f).map(([k,v]) => `
+            <div class="factor">
+              <span class="factor-nm">${fLbl[k]}</span>
+              <div class="factor-bar"><div class="factor-fill" style="width:${v}%;background:${fClr[k]}"></div></div>
+              <span class="factor-v" style="color:${fClr[k]}">${v}</span>
+            </div>`).join('')}
+        </div>
+        <div style="width:100%;border-top:1px solid var(--border);padding-top:16px">
+          <div class="trade-price">
+            <div class="amt">$${fmt(s.price)}</div>
+            <div class="chg" style="color:${cc(s.chg)}">${ca(s.chg)} ${Math.abs(s.chg)}%</div>
+          </div>
+          <div class="pub-wrap" style="margin-top:12px">
+            <div class="pub-row">
+              <span class="pub-lbl">Publishing Available</span>
+              <span class="pub-val" style="color:${pc(s.pub)}">${s.pub}%</span>
+            </div>
+            <div class="pub-bar"><div class="pub-fill" style="width:${s.pub}%;background:${pc(s.pub)}"></div></div>
+          </div>
+          <div class="bid-panel" id="bidPanel">
+            <div class="bid-slider-header">
+              <span class="bid-slider-label">Publishing %</span>
+              <span class="bid-slider-pct" id="bidPct">1%</span>
+            </div>
+            <div class="bid-slider-wrap">
+              <div class="bid-slider-track" id="bidTrack" style="width:1%"></div>
+              <input type="range" class="bid-slider" id="bidSlider" min="1" max="${s.pub}" value="1" oninput="updateBid(this.value)">
+            </div>
+            <div class="bid-est">
+              <span class="bid-est-label">Est. Value</span>
+              <span class="bid-est-val" id="bidEst">$${fmt(Math.round(s.price * 0.01))}</span>
+            </div>
+            <div class="bid-input-wrap">
+              <div class="bid-input-label">Your Bid ($)</div>
+              <input type="text" class="bid-input" id="bidAmt" placeholder="Enter bid amount">
+            </div>
+            <button class="bid-btn" style="margin-top:12px" onclick="alert('Purchase confirmed! (Demo)')">Buy</button>
+          </div>
+          <div class="trade-btns" style="margin-top:8px">
+            <button class="btn btn-o" onclick="alert('Watchlisted!')">⭐ Watch</button>
+            <button class="btn btn-o">↗ Share</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PRICE STRIP -->
+    <div class="strip">
+      <div class="strip-stats">
+        <div class="strip-stat"><div class="strip-stat-l">High Bid</div><div class="strip-stat-v" style="color:var(--green)">$${fmt(s.hBid)}</div></div>
+        <div class="strip-stat"><div class="strip-stat-l">Low Ask</div><div class="strip-stat-v" style="color:var(--red)">$${fmt(s.lAsk)}</div></div>
+        <div class="strip-stat"><div class="strip-stat-l">Volume</div><div class="strip-stat-v">${s.vol}</div></div>
+        <div class="strip-stat"><div class="strip-stat-l">Spread</div><div class="strip-stat-v" style="color:var(--amber)">$${fmt(s.hBid - s.lAsk)}</div></div>
+      </div>
+      <div class="strip-chart" style="position:relative;height:50px"><canvas id="miniChart"></canvas></div>
+    </div>
+
+    <!-- ORDER BOOK -->
+    <div class="card" style="margin-bottom:24px">
+      <div class="card-hd"><span>Order Book</span><span class="rt" style="color:var(--green)">● Live</span></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div>
+          <div style="font-size:11px;color:var(--green);font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--border)">Bids (Buy)</div>
+          <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--t3);margin-bottom:4px;padding:0 2px"><span>Price</span><span>Qty</span><span>Total</span></div>
+          ${bids.map(b => `<div class="ob-row"><span style="color:var(--green);flex:1">$${fmt(b.p)}</span><span style="color:var(--t2);flex:1;text-align:center">${b.q}</span><span style="color:var(--t3);flex:1;text-align:right">$${fmt(b.tot)}</span></div>`).join('')}
+        </div>
+        <div>
+          <div style="font-size:11px;color:var(--red);font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--border)">Asks (Sell)</div>
+          <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--t3);margin-bottom:4px;padding:0 2px"><span>Price</span><span>Qty</span><span>Total</span></div>
+          ${asks.map(ak => `<div class="ob-row"><span style="color:var(--red);flex:1">$${fmt(ak.p)}</span><span style="color:var(--t2);flex:1;text-align:center">${ak.q}</span><span style="color:var(--t3);flex:1;text-align:right">$${fmt(ak.tot)}</span></div>`).join('')}
+        </div>
+      </div>
+    </div>
+
+    <!-- SONG SWITCHER -->
+    <div style="margin-bottom:8px;font-size:12px;color:var(--t3);font-weight:600;text-transform:uppercase;letter-spacing:.5px">Other songs by ${ar.name}</div>
+    <div class="switcher">
+      ${listed.map(ls => {
+        const on = ls.id === s.id;
+        return `<div class="sw-chip ${on?'on':''}" onclick="${on?'':`go('${ls.id}')`}">
+          <span class="art">${ls.art}</span>
+          <div>
+            <div class="nm">${ls.t}</div>
+            <div style="display:flex;gap:8px;align-items:center;margin-top:2px">
+              <span class="sc" style="color:${sc(ls.score)}">${ls.score}</span>
+              <span class="mono" style="font-size:11px;color:var(--t3)">$${fmt(ls.price)}</span>
+            </div>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+
+    <!-- ══════════ ARTIST RESEARCH ══════════ -->
+    <div class="divider" id="research">
+      <div class="divider-line"></div>
+      <div class="divider-text">Artist Research & Intelligence</div>
+      <div class="divider-line"></div>
+    </div>
+
+    <div class="a-header">
+      <div class="a-photo" style="background:${ar.grad};overflow:hidden">${ar.pic ? `<img src="${ar.pic}" style="width:100%;height:100%;object-fit:cover;border-radius:10px">` : `<span>${ar.photo}</span>`}</div>
+      <div class="a-info">
+        <div class="a-name">${ar.name} <span style="font-size:14px;font-weight:400;color:var(--t3)">${ar.real}</span></div>
+        <div class="a-tagline">${ar.tag}</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <span class="tag" style="background:rgba(6,182,212,.1);color:var(--${ar.gc})">${ar.genre}</span>
+          <span class="tag" style="background:var(--green-bg);color:var(--green)">Verified</span>
+          <span class="tag" style="background:var(--blue-bg);color:var(--blue)">Stemsmiths Partner</span>
+          <span class="tag" style="background:rgba(255,255,255,.05);color:var(--t2)">📍 ${ar.loc}</span>
+          <span class="tag" style="background:rgba(255,255,255,.05);color:var(--t2)">Since ${ar.since}</span>
+        </div>
+        <div class="a-bio" style="border-top:1px solid var(--border);padding-top:12px">${ar.bio}</div>
+      </div>
+      <div class="a-actions" style="flex-shrink:0;padding-top:4px">
+        <button class="btn btn-g btn-sm">+ Watchlist</button>
+        <button class="btn btn-o btn-sm">Full Profile</button>
+      </div>
+    </div>
+
+    <div class="g6" style="margin-bottom:24px">
+      ${Object.entries(ar.social).map(([p,d]) => {
+        const si = socIcons[p];
+        return `<div class="soc"><div class="soc-icon" style="background:${si.b};color:${si.c};font-weight:700">${si.i}</div><div><div class="soc-name">${p}</div><div class="soc-count">${d.n}</div><div class="soc-growth" style="color:var(--green)">${d.g}</div></div></div>`;
+      }).join('')}
+    </div>
+
+    <div class="g5" style="margin-bottom:24px">
+      <div class="card" style="padding:16px;text-align:center"><div class="mono" style="font-size:28px;font-weight:700">${ar.stats.listed}</div><div style="font-size:12px;color:var(--t3);margin-top:4px">Songs Listed</div></div>
+      <div class="card" style="padding:16px;text-align:center"><div class="mono" style="font-size:28px;font-weight:700;color:var(--green)">${ar.stats.sales}</div><div style="font-size:12px;color:var(--t3);margin-top:4px">Total Sales</div></div>
+      <div class="card" style="padding:16px;text-align:center"><div class="mono" style="font-size:28px;font-weight:700;color:var(--green)">${ar.stats.portfolio}</div><div style="font-size:12px;color:var(--t3);margin-top:4px">Portfolio Value</div></div>
+      <div class="card" style="padding:16px;text-align:center"><div class="mono" style="font-size:28px;font-weight:700;color:var(--blue)">${ar.stats.bids}</div><div style="font-size:12px;color:var(--t3);margin-top:4px">Active Bids</div></div>
+      <div class="card" style="padding:16px;text-align:center"><div class="mono" style="font-size:28px;font-weight:700;color:var(--cyan)">${ar.stats.listeners}</div><div style="font-size:12px;color:var(--t3);margin-top:4px">Monthly Listeners</div></div>
+    </div>
+
+    <div class="g2" style="margin-bottom:24px">
+      <div class="card"><div class="card-hd"><span>Engagement & Bid Activity (30 Days)</span></div><div style="position:relative;height:140px"><canvas id="engChart"></canvas></div></div>
+      <div class="card" style="padding:0;overflow:hidden">
+        <div class="card-hd" style="padding:20px 20px 12px"><span>All Listed Songs</span></div>
+        <table>
+          <thead><tr><th>Song</th><th>Score</th><th>% Pub.</th><th>Price</th><th>24h</th><th>©</th></tr></thead>
+          <tbody>
+            ${listed.map(ls => {
+              const cur = ls.id === s.id;
+              return `<tr style="${cur?'background:var(--green-bg)':''}" onclick="go('${ls.id}')">
+                <td style="font-weight:600">${ls.art} ${ls.t}</td>
+                <td><span class="mono" style="font-weight:700;font-size:12px;padding:2px 6px;border-radius:4px;background:${sb(ls.score)};color:${sc(ls.score)}">${ls.score}</span></td>
+                <td><div style="display:flex;align-items:center;gap:4px"><div style="width:30px;height:4px;background:var(--border);border-radius:2px;overflow:hidden"><div style="width:${ls.pub}%;height:100%;background:${pc(ls.pub)};border-radius:2px"></div></div><span class="mono" style="font-size:11px;color:${pc(ls.pub)}">${ls.pub}%</span></div></td>
+                <td><span class="mono" style="font-weight:600">$${fmt(ls.price)}</span></td>
+                <td><span class="mono" style="font-size:11px;font-weight:600;color:${cc(ls.chg)}">${ca(ls.chg)} ${Math.abs(ls.chg)}%</span></td>
+                <td><span class="tag" style="font-size:10px;background:${ls.cr==='registered'?'var(--green-bg)':'var(--amber-bg)'};color:${ls.cr==='registered'?'var(--green)':'var(--amber)'}">${ls.cr==='registered'?'✓ Reg.':'⏳'}</span></td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:24px">
+      <div class="card-hd"><span>Full Catalog</span><span class="rt">${ar.songs.length} tracks</span></div>
+      <div class="g6">
+        ${ar.songs.map(ls => {
+          const isL = ls.status === 'listed';
+          return `<div class="sc" style="border-color:${isL?'var(--green)':'var(--border)'}" ${isL?`onclick="go('${ls.id}')"`:''}>
+            <div class="sc-art" style="background:${ar.grad}">${ls.art}</div>
+            <div class="sc-title">${ls.t}</div>
+            <div class="sc-meta">${ls.genre}${isL?'':' &bull; '+(ls.status==='catalog'?'Not Listed':'Unreleased')}</div>
+            ${isL?`<div class="sc-price">$${fmt(ls.price)}</div><div class="sc-row"><span class="mono" style="font-size:11px;color:${cc(ls.chg)}">${ca(ls.chg)} ${Math.abs(ls.chg)}%</span><span class="tag" style="font-size:9px;background:var(--green-bg);color:var(--green)">Listed</span></div>`
+            :`<div style="margin-top:8px"><span class="tag" style="font-size:10px;background:${ls.status==='catalog'?'var(--blue-bg)':'var(--amber-bg)'};color:${ls.status==='catalog'?'var(--blue)':'var(--amber)'}">${ls.status==='catalog'?'Catalog':'Coming Soon'}</span></div>`}
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+
+    <div class="g3" style="margin-bottom:24px">
+      <div class="card">
+        <div class="card-hd"><span>Tour Dates</span><span class="rt">${ar.tour.length} shows</span></div>
+        ${ar.tour.map(t => `<div class="tour"><div class="tour-box"><div class="tour-mo">${t.mo}</div><div class="tour-dy">${t.dy}</div></div><div class="tour-info"><div class="tour-ven">${t.ven}</div><div class="tour-city">${t.city}</div></div><span class="tag" style="background:${t.sc}22;color:${t.sc}">${t.st}</span></div>`).join('')}
+      </div>
+      <div class="card">
+        <div class="card-hd"><span>Press & Articles</span><span class="rt">${ar.press.length} articles</span></div>
+        ${ar.press.map(p => `<div class="press"><div class="press-src">${p.src}</div><div class="press-ttl">${p.ttl}</div><div class="press-dt">${p.dt}</div><div class="press-snip">${p.snip}</div></div>`).join('')}
+      </div>
+      <div class="card">
+        <div class="card-hd"><span>Recent Performances</span></div>
+        ${ar.perf.map(p => `<div style="padding:14px 0;border-bottom:1px solid var(--border)"><div style="font-size:14px;font-weight:600">${p.ev}</div><div style="font-size:12px;color:var(--t3);margin-top:2px">${p.dt} &bull; ${p.loc}</div><div style="display:flex;align-items:center;gap:6px;margin-top:6px"><span class="mono" style="font-size:13px;font-weight:600">${p.att}</span><span style="font-size:11px;color:var(--t3)">attendance</span></div></div>`).join('')}
+        <div style="margin-top:16px">
+          <div style="font-size:12px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px">Distribution Class</div>
+          <div style="display:flex;align-items:center;gap:12px">
+            <span class="mono" style="font-size:36px;font-weight:700;color:var(--green);border:2px solid var(--green);border-radius:8px;width:56px;height:56px;display:flex;align-items:center;justify-content:center">A</span>
+            <div><div style="font-size:14px;font-weight:600">International Distribution</div><div style="font-size:12px;color:var(--t3);margin-top:2px">Spotify, Apple Music, Amazon, Tidal + 24 more</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  // ── CHARTS ────────────────────────
+  setTimeout(() => {
+    // Mini price sparkline
+    const mc = document.getElementById('miniChart');
+    if (mc) {
+      const base = s.price;
+      const d = Array.from({length:30},(_,i) => {
+        const trend = (i/30)*base*(s.chg/100);
+        return Math.round(base - base*(s.chg/100) + trend + (Math.random()-.45)*base*.08);
+      });
+      new Chart(mc,{type:'line',data:{labels:d.map(()=>''),datasets:[{data:d,borderColor:$(s.chg)?'#10b981':'#ef4444',backgroundColor:$(s.chg)?'rgba(16,185,129,.08)':'rgba(239,68,68,.08)',fill:true,tension:.4,pointRadius:0,borderWidth:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{display:false},y:{display:false}}}});
+    }
+
+    // Engagement
+    const ec = document.getElementById('engChart');
+    if (ec) {
+      const b = [3,5,4,8,12,6,9,14,11,8,15,18,12,9,22,16,14,20,18,24,19,28,22,25,30,26,32,28,35,34];
+      const v = b.map(x => x*(8+Math.random()*6));
+      new Chart(ec,{type:'line',data:{labels:Array.from({length:30},(_,i)=>'Apr '+(i+1)),datasets:[
+        {label:'Bids',data:b,borderColor:'#10b981',backgroundColor:'rgba(16,185,129,.05)',fill:true,tension:.4,pointRadius:0},
+        {label:'Views',data:v,borderColor:'#3b82f6',backgroundColor:'rgba(59,130,246,.05)',fill:true,tension:.4,pointRadius:0}
+      ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{color:'#6b7280',font:{size:11},usePointStyle:true,pointStyle:'circle'}}},scales:{x:{grid:{color:'#ffffff06'},ticks:{color:'#555',font:{size:10},maxTicksLimit:8},border:{display:false}},y:{grid:{color:'#ffffff06'},ticks:{color:'#555',font:{size:10}},border:{display:false}}},interaction:{intersect:false,mode:'index'}}});
+    }
+  }, 50);
+}
+
+render();
+
+function updateBid(val) {
+  const pct = parseInt(val);
+  const price = song.price;
+  const est = Math.round(price * (pct / 100));
+  document.getElementById('bidPct').textContent = pct + '%';
+  document.getElementById('bidEst').textContent = '$' + est.toLocaleString();
+  document.getElementById('bidAmt').value = '$' + est.toLocaleString();
+  const slider = document.getElementById('bidSlider');
+  const max = parseInt(slider.max);
+  const pctFill = ((pct - 1) / (max - 1)) * 100;
+  document.getElementById('bidTrack').style.width = pctFill + '%';
+}
+
+// ── AUDIO PLAYER ────────────────────────
+let apCtx = null;
+let apPlaying = false;
+let apSource = null;
+let apStart = 0;
+let apDuration = 30;
+let apAnim = null;
+let apVolume = 0.15;
+
+// Draw fake waveform
+function drawWaveform() {
+  const canvas = document.getElementById('waveCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  canvas.width = canvas.offsetWidth * 2;
+  canvas.height = 96;
+  const w = canvas.width, h = canvas.height;
+  const bars = Math.floor(w / 4);
+  const mid = h / 2;
+
+  // Generate waveform pattern seeded by song title
+  let seed = 0;
+  for (let i = 0; i < song.t.length; i++) seed += song.t.charCodeAt(i);
+  function rng() { seed = (seed * 16807 + 0) % 2147483647; return seed / 2147483647; }
+
+  ctx.clearRect(0, 0, w, h);
+  for (let i = 0; i < bars; i++) {
+    const x = i * 4;
+    // Create a natural-looking waveform shape
+    const pos = i / bars;
+    const envelope = Math.sin(pos * Math.PI) * 0.7 + 0.3; // louder in middle
+    const amp = (rng() * 0.6 + 0.4) * envelope;
+    const barH = amp * (h * 0.8);
+
+    ctx.fillStyle = 'rgba(16, 185, 129, 0.4)';
+    ctx.fillRect(x, mid - barH / 2, 2, barH);
+  }
+}
+
+function createArtistAudio() {
+  if (!apCtx) apCtx = new (window.AudioContext || window.webkitAudioContext)();
+  const master = apCtx.createGain();
+  master.gain.value = apVolume;
+  master.connect(apCtx.destination);
+
+  // Genre-based notes
+  const gn = {electronic:[261.6,329.6,392,523.3],hiphop:[220,261.6,329.6,440],country:[293.7,370,440,587.3],pop:[329.6,392,493.9,659.3],rnb:[277.2,349.2,415.3,554.4],rock:[246.9,311.1,370,493.9],indie:[349.2,440,523.3,698.5],latin:[330,392,466.2,622.3]};
+  const gc = ar.gc || 'cyan';
+  const gcMap = {cyan:'electronic',amber:'hiphop',purple:'pop',pink:'rnb',red:'rock',green:'indie',orange:'latin'};
+  const notes = gn[gcMap[gc]] || gn.pop;
+  const now = apCtx.currentTime;
+
+  for (let bar = 0; bar < 8; bar++) {
+    notes.forEach((freq, ni) => {
+      const osc = apCtx.createOscillator();
+      const gain = apCtx.createGain();
+      osc.type = ['sine','triangle','sine','square'][ni % 4];
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0, now + bar * 3.75 + ni * 0.4);
+      gain.gain.linearRampToValueAtTime(0.25, now + bar * 3.75 + ni * 0.4 + 0.05);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + bar * 3.75 + ni * 0.4 + 2);
+      osc.connect(gain);
+      gain.connect(master);
+      osc.start(now + bar * 3.75 + ni * 0.4);
+      osc.stop(now + bar * 3.75 + ni * 0.4 + 2.5);
+    });
+  }
+  return master;
+}
+
+function toggleAudioPlayer() {
+  const btn = document.getElementById('apPlayBtn');
+  const icon = document.getElementById('apIcon');
+
+  if (apPlaying) {
+    apPlaying = false;
+    if (apSource) apSource.gain.linearRampToValueAtTime(0, apCtx.currentTime + 0.1);
+    if (apAnim) cancelAnimationFrame(apAnim);
+    btn.classList.remove('playing');
+    icon.innerHTML = '<polygon points="8,5 19,12 8,19"/>';
+    return;
+  }
+
+  apPlaying = true;
+  apSource = createArtistAudio();
+  apStart = apCtx.currentTime;
+  btn.classList.add('playing');
+  icon.innerHTML = '<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>';
+
+  function tick() {
+    if (!apPlaying) return;
+    const elapsed = apCtx.currentTime - apStart;
+    const pct = Math.min((elapsed / apDuration) * 100, 100);
+    document.getElementById('apProgress').style.width = pct + '%';
+    document.getElementById('apTimeLeft').textContent = fmtTime(elapsed);
+    document.getElementById('apTimeRight').textContent = fmtTime(apDuration - elapsed);
+    if (pct >= 100) { toggleAudioPlayer(); return; }
+    apAnim = requestAnimationFrame(tick);
+  }
+  tick();
+
+  setTimeout(() => { if (apPlaying) toggleAudioPlayer(); }, apDuration * 1000);
+}
+
+function fmtTime(s) {
+  const m = Math.floor(s / 60);
+  return m + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+}
+
+function seekAudio(e) {
+  const bar = e.currentTarget;
+  const rect = bar.getBoundingClientRect();
+  const pct = ((e.clientX - rect.left) / rect.width) * 100;
+  document.getElementById('apProgress').style.width = pct + '%';
+}
+
+function setVolume(val) {
+  apVolume = (val / 100) * 0.3;
+  if (apSource) apSource.gain.value = apVolume;
+}
+
+// Init waveform on load
+setTimeout(drawWaveform, 100);
+window.addEventListener('resize', drawWaveform);
+</script>
+</body>
+</html>

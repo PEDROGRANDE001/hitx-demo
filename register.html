@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HITX | Create Account</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0a0e17;--bg2:#111827;--card:#151c2c;--header:#0d1220;
+  --border:#1e2a3a;
+  --t1:#e5e7eb;--t2:#9ca3af;--t3:#6b7280;
+  --green:#10b981;--green-bg:rgba(16,185,129,.1);
+  --red:#ef4444;--red-bg:rgba(239,68,68,.1);
+  --blue:#3b82f6;--blue-bg:rgba(59,130,246,.1);
+  --amber:#f59e0b;--amber-bg:rgba(245,158,11,.1);
+  --purple:#8b5cf6;--cyan:#06b6d4;
+}
+body{font-family:'Inter',-apple-system,sans-serif;background:var(--bg);color:var(--t1);min-height:100vh;display:flex;flex-direction:column}
+a{color:inherit;text-decoration:none}
+.mono{font-family:'JetBrains Mono',monospace}
+
+/* Animated bg */
+.bg-glow{position:fixed;inset:0;pointer-events:none;z-index:0}
+.bg-glow::before{content:'';position:absolute;top:20%;left:50%;transform:translateX(-50%);width:600px;height:400px;background:radial-gradient(ellipse,rgba(16,185,129,.06),transparent 70%);border-radius:50%}
+.bg-glow::after{content:'';position:absolute;top:40%;left:30%;width:300px;height:300px;background:radial-gradient(ellipse,rgba(59,130,246,.04),transparent 70%);border-radius:50%}
+
+.page{flex:1;display:flex;align-items:center;justify-content:center;padding:24px;position:relative;z-index:1}
+
+/* Logo */
+.logo{display:flex;align-items:center;gap:10px;margin-bottom:32px;justify-content:center}
+.logo svg{width:36px;height:36px}
+.logo .brand{font-family:'JetBrains Mono',monospace;font-size:28px;font-weight:800;letter-spacing:3px;background:linear-gradient(135deg,var(--green),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.logo .sub{font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:1.5px}
+
+/* Card */
+.signup-card{width:100%;max-width:480px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:32px}
+.card-title{font-size:22px;font-weight:800;text-align:center;margin-bottom:4px}
+.card-sub{font-size:13px;color:var(--t3);text-align:center;margin-bottom:28px}
+
+/* Form */
+.form-group{margin-bottom:16px}
+.form-label{font-size:11px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;display:block}
+.form-input{width:100%;padding:12px 14px;font-family:'Inter',sans-serif;font-size:14px;color:var(--t1);background:var(--bg);border:1px solid var(--border);border-radius:10px;outline:none;transition:.2s}
+.form-input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(6,182,212,.12)}
+.form-input::placeholder{color:var(--t3)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-hint{font-size:11px;color:var(--t3);margin-top:4px}
+
+/* Password strength */
+.pw-bar{height:3px;border-radius:2px;background:var(--border);margin-top:8px;overflow:hidden}
+.pw-fill{height:100%;border-radius:2px;transition:width .3s,background .3s;width:0%}
+
+/* Divider */
+.divider{display:flex;align-items:center;gap:12px;margin:20px 0}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border)}
+.divider span{font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:1px}
+
+/* Social buttons */
+.social-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+.social-btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--header);font-size:13px;font-weight:600;color:var(--t2);cursor:pointer;transition:.2s}
+.social-btn:hover{border-color:var(--cyan);color:var(--t1)}
+
+/* Button */
+.btn{width:100%;padding:14px;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;transition:.2s;border:none;font-family:inherit}
+.btn-g{background:linear-gradient(135deg,var(--green),#059669);color:#fff}
+.btn-g:hover{background:linear-gradient(135deg,#34d399,var(--green));box-shadow:0 4px 20px rgba(16,185,129,.3)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+
+/* Checkbox */
+.check-row{display:flex;align-items:flex-start;gap:8px;margin-bottom:20px}
+.check-row input{accent-color:var(--green);margin-top:2px;flex-shrink:0}
+.check-row label{font-size:12px;color:var(--t2);line-height:1.4}
+.check-row a{color:var(--cyan);text-decoration:underline}
+
+/* Footer text */
+.footer-text{text-align:center;margin-top:20px;font-size:13px;color:var(--t3)}
+.footer-text a{color:var(--cyan);font-weight:600}
+
+/* Bottom bar */
+.bottom-bar{padding:16px 24px;text-align:center;font-size:11px;color:var(--t3);border-top:1px solid var(--border)}
+.bottom-bar a{color:var(--green);font-weight:600;text-decoration:none}
+
+/* Account type selector */
+.type-selector{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:24px}
+.type-card{padding:14px;border:2px solid var(--border);border-radius:12px;cursor:pointer;text-align:center;transition:.2s;background:var(--header)}
+.type-card:hover{border-color:var(--cyan)}
+.type-card.selected{border-color:var(--green);background:var(--green-bg)}
+.type-card .tc-icon{font-size:24px;margin-bottom:6px}
+.type-card .tc-label{font-size:13px;font-weight:700}
+.type-card .tc-desc{font-size:11px;color:var(--t3);margin-top:2px}
+
+@media(max-width:480px){.form-row{grid-template-columns:1fr}.card{padding:24px 20px}.social-btns{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="bg-glow"></div>
+
+<div class="page">
+  <div class="signup-card">
+
+    <!-- LOGO -->
+    <div class="logo">
+      <svg viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="8" fill="url(#rg)"/><path d="M9 23L14 13L19 18L24 10L28 15" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><defs><linearGradient id="rg" x1="0" y1="0" x2="36" y2="36"><stop stop-color="#10b981"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs></svg>
+      <div><div class="brand">HITX</div><div class="sub">Song Rights Exchange</div></div>
+    </div>
+
+    <!-- SIGNUP CARD -->
+    <div class="card">
+      <div class="card-title">Create Your Account</div>
+      <div class="card-sub">Join the first exchange for song publishing rights</div>
+
+      <!-- Social signup -->
+      <div class="social-btns">
+        <div class="social-btn" onclick="socialSignup('google')">
+          <svg width="16" height="16" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+          Google
+        </div>
+        <div class="social-btn" onclick="socialSignup('apple')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="var(--t1)"><path d="M17.05 20.28c-.98.95-2.05.88-3.08.4-1.09-.5-2.08-.48-3.24 0-1.44.62-2.2.44-3.06-.4C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/></svg>
+          Apple
+        </div>
+      </div>
+
+      <div class="divider"><span>or continue with email</span></div>
+
+      <!-- Form -->
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">First Name</label>
+          <input class="form-input" type="text" placeholder="Franka" id="fname">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Last Name</label>
+          <input class="form-input" type="text" placeholder="Stein" id="lname">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Email Address</label>
+        <input class="form-input" type="email" placeholder="franka@example.com" id="email">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input class="form-input" type="password" placeholder="Min 12 characters" id="password" oninput="checkPw(this.value)">
+        <div class="pw-bar"><div class="pw-fill" id="pwFill"></div></div>
+        <div class="form-hint" id="pwHint">Use 12+ chars with uppercase, number, and symbol</div>
+      </div>
+
+      <!-- Account type -->
+      <div style="margin-top:20px">
+        <label class="form-label" style="margin-bottom:10px">I'm interested in</label>
+        <div class="type-selector">
+          <div class="type-card selected" id="typeBuyer" onclick="setType('buyer')">
+            <div class="tc-icon">📈</div>
+            <div class="tc-label">Buying Rights</div>
+            <div class="tc-desc">Invest in song publishing</div>
+          </div>
+          <div class="type-card" id="typeSeller" onclick="setType('seller')">
+            <div class="tc-icon">🎵</div>
+            <div class="tc-label">Selling My Songs</div>
+            <div class="tc-desc">List & trade my music</div>
+          </div>
+        </div>
+        <div class="form-hint" style="text-align:center;margin-top:-8px;margin-bottom:16px">You can always do both later. This helps us personalize your experience.</div>
+      </div>
+
+      <!-- Terms -->
+      <div class="check-row">
+        <input type="checkbox" id="terms" checked>
+        <label for="terms">I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>. I understand that song publishing rights are speculative assets.</label>
+      </div>
+
+      <button class="btn btn-g" onclick="createAccount()">Create Account</button>
+
+      <div class="footer-text">
+        Already have an account? <a href="home.html">Log in</a>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="bottom-bar">
+  &copy; 2026 HITX. All rights reserved. Powered by <a href="https://stemsmiths.ai">Stemsmiths</a>
+</div>
+
+<script>
+let accountType = 'buyer';
+
+function setType(type) {
+  accountType = type;
+  document.getElementById('typeBuyer').classList.toggle('selected', type === 'buyer');
+  document.getElementById('typeSeller').classList.toggle('selected', type === 'seller');
+}
+
+function checkPw(val) {
+  const fill = document.getElementById('pwFill');
+  const hint = document.getElementById('pwHint');
+  let score = 0;
+  if (val.length >= 8) score++;
+  if (val.length >= 12) score++;
+  if (/[A-Z]/.test(val)) score++;
+  if (/[0-9]/.test(val)) score++;
+  if (/[^A-Za-z0-9]/.test(val)) score++;
+
+  const pct = (score / 5) * 100;
+  fill.style.width = pct + '%';
+  if (score <= 1) { fill.style.background = 'var(--red)'; hint.textContent = 'Weak'; hint.style.color = 'var(--red)'; }
+  else if (score <= 3) { fill.style.background = 'var(--amber)'; hint.textContent = 'Getting there'; hint.style.color = 'var(--amber)'; }
+  else { fill.style.background = 'var(--green)'; hint.textContent = 'Strong'; hint.style.color = 'var(--green)'; }
+}
+
+function socialSignup(provider) {
+  // Demo: just redirect
+  window.location.href = 'welcome.html';
+}
+
+function createAccount() {
+  // Demo: redirect to welcome page
+  window.location.href = 'welcome.html';
+}
+</script>
+</body>
+</html>

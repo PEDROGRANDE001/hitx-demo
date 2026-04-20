@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HITX | Sell Publishing</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0a0e17;--bg2:#111827;--card:#151c2c;--header:#0d1220;
+  --border:#1e2a3a;--row-hover:#1a2236;
+  --t1:#e5e7eb;--t2:#9ca3af;--t3:#6b7280;
+  --green:#10b981;--green-bg:rgba(16,185,129,.1);
+  --red:#ef4444;--red-bg:rgba(239,68,68,.1);
+  --blue:#3b82f6;--blue-bg:rgba(59,130,246,.1);
+  --amber:#f59e0b;--amber-bg:rgba(245,158,11,.1);
+  --purple:#8b5cf6;--cyan:#06b6d4;
+}
+body{font-family:'Inter',-apple-system,sans-serif;background:var(--bg);color:var(--t1);min-height:100vh}
+a{color:inherit;text-decoration:none}
+.mono{font-family:'JetBrains Mono',monospace}
+
+/* Nav */
+.nav{display:flex;align-items:center;justify-content:space-between;padding:12px 24px;background:var(--bg2);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:99}
+.nav-logo{display:flex;align-items:center;gap:10px}
+.nav-logo svg{width:28px;height:28px}
+.nav-logo .brand{font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:700;letter-spacing:2px;background:linear-gradient(135deg,var(--green),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.nav-logo .sub{font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:1.5px}
+.nav-links{display:flex;gap:4px}
+.nav-links a{color:var(--t2);font-size:13px;font-weight:500;padding:6px 14px;border-radius:6px;transition:.2s}
+.nav-links a:hover,.nav-links a.active{color:var(--t1);background:var(--card)}
+
+.container{max-width:900px;margin:0 auto;padding:32px 24px}
+.tag{display:inline-block;padding:3px 10px;border-radius:4px;font-size:11px;font-weight:600}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:24px}
+.btn{padding:8px 20px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;transition:.2s;border:none;font-family:inherit}
+.btn-g{background:var(--green);color:#fff}.btn-g:hover{background:#059669}
+.btn-o{background:none;border:1px solid var(--border);color:var(--t2)}.btn-o:hover{border-color:var(--green);color:var(--green)}
+.btn-sm{padding:5px 14px;font-size:12px}
+
+/* Page header */
+.page-hd{display:flex;align-items:center;gap:12px;margin-bottom:28px}
+.page-hd-icon{width:48px;height:48px;border-radius:12px;background:var(--green-bg);display:flex;align-items:center;justify-content:center;font-size:22px}
+.page-title{font-size:24px;font-weight:800}
+.page-sub{font-size:13px;color:var(--t3);margin-top:2px}
+
+/* Song preview card */
+.song-preview{display:flex;gap:20px;align-items:center;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:28px}
+.sp-art{width:80px;height:80px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:40px;flex-shrink:0;position:relative;overflow:hidden}
+.sp-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sp-info{flex:1}
+.sp-title{font-size:18px;font-weight:700;margin-bottom:2px}
+.sp-artist{font-size:13px;color:var(--t2);margin-bottom:8px}
+.sp-stats{display:flex;gap:16px}
+.sp-stat-label{font-size:9px;color:var(--t3);text-transform:uppercase;letter-spacing:.5px}
+.sp-stat-val{font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:700;margin-top:1px}
+
+/* Form */
+.form-section{margin-bottom:28px}
+.form-label{font-size:13px;font-weight:600;color:var(--t1);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.form-label .req{color:var(--red);font-size:10px}
+.form-help{font-size:11px;color:var(--t3);margin-bottom:10px;line-height:1.5}
+.form-input{width:100%;padding:12px 16px;background:var(--header);border:1px solid var(--border);border-radius:10px;color:var(--t1);font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:600;outline:none;transition:.2s}
+.form-input:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(16,185,129,.1)}
+.form-input::placeholder{color:var(--t3);font-weight:400}
+select.form-input{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236b7280' d='M6 8L1 3h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px;cursor:pointer}
+.form-input-prefix{display:flex;align-items:center;gap:0}
+.form-input-prefix .prefix{padding:12px 14px;background:var(--bg2);border:1px solid var(--border);border-right:none;border-radius:10px 0 0 10px;color:var(--t3);font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:600}
+.form-input-prefix .form-input{border-radius:0 10px 10px 0}
+
+/* Slider */
+.slider-wrap{margin-top:4px}
+.slider-track{position:relative;height:8px;background:var(--border);border-radius:4px;cursor:pointer}
+.slider-fill{height:100%;border-radius:4px;background:var(--green);transition:.1s}
+.slider-labels{display:flex;justify-content:space-between;margin-top:8px}
+.slider-labels span{font-size:10px;color:var(--t3)}
+input[type="range"]{width:100%;margin:0;-webkit-appearance:none;background:transparent;cursor:pointer}
+input[type="range"]::-webkit-slider-runnable-track{height:8px;background:var(--border);border-radius:4px}
+input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--green);border:3px solid var(--card);margin-top:-7px;box-shadow:0 2px 8px rgba(16,185,129,.3)}
+input[type="range"]:focus::-webkit-slider-thumb{box-shadow:0 0 0 4px rgba(16,185,129,.2)}
+.slider-val{text-align:center;font-family:'JetBrains Mono',monospace;font-size:32px;font-weight:800;margin:12px 0 4px}
+
+/* Summary */
+.summary{background:var(--header);border:1px solid var(--border);border-radius:14px;padding:24px;margin-bottom:28px}
+.summary-title{font-size:14px;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.summary-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)}
+.summary-row:last-child{border-bottom:none}
+.summary-row-label{font-size:13px;color:var(--t2)}
+.summary-row-val{font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:700}
+.summary-total{display:flex;justify-content:space-between;align-items:center;padding:16px 0 0;margin-top:8px;border-top:2px solid var(--border)}
+.summary-total-label{font-size:14px;font-weight:700}
+.summary-total-val{font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:800;color:var(--green)}
+
+/* Listing type cards */
+.type-cards{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:8px}
+.type-card{padding:16px;background:var(--header);border:2px solid var(--border);border-radius:12px;cursor:pointer;transition:.2s;text-align:center}
+.type-card:hover{border-color:var(--t3)}
+.type-card.selected{border-color:var(--green);background:var(--green-bg)}
+.type-card-icon{font-size:24px;margin-bottom:8px}
+.type-card-title{font-size:13px;font-weight:700;margin-bottom:4px}
+.type-card-desc{font-size:11px;color:var(--t3);line-height:1.4}
+
+/* Steps indicator */
+.steps{display:flex;align-items:center;gap:0;margin-bottom:32px}
+.step{display:flex;align-items:center;gap:8px;flex:1}
+.step-num{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;background:var(--header);border:2px solid var(--border);color:var(--t3);flex-shrink:0}
+.step.active .step-num{background:var(--green);border-color:var(--green);color:#fff}
+.step.done .step-num{background:var(--green-bg);border-color:var(--green);color:var(--green)}
+.step-label{font-size:12px;color:var(--t3);font-weight:600}
+.step.active .step-label{color:var(--t1)}
+.step-line{flex:1;height:2px;background:var(--border);margin:0 8px}
+.step.done .step-line,.step.active .step-line{background:var(--green)}
+
+/* Actions */
+.form-actions{display:flex;gap:12px;justify-content:flex-end}
+.form-actions .btn{padding:14px 32px;font-size:15px;font-weight:700;border-radius:10px}
+.btn-list{background:linear-gradient(135deg,var(--green),#059669);color:#fff;box-shadow:0 4px 16px rgba(16,185,129,.3)}
+.btn-list:hover{transform:translateY(-1px);box-shadow:0 6px 24px rgba(16,185,129,.4)}
+
+/* Success overlay */
+.success-overlay{position:fixed;inset:0;background:rgba(0,0,0,.8);backdrop-filter:blur(6px);z-index:999;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:.3s}
+.success-overlay.show{opacity:1;pointer-events:all}
+.success-card{background:var(--card);border:1px solid var(--green);border-radius:20px;padding:48px;text-align:center;max-width:440px;width:90%;transform:scale(.9);transition:.3s}
+.success-overlay.show .success-card{transform:scale(1)}
+.success-icon{font-size:64px;margin-bottom:16px}
+.success-title{font-size:24px;font-weight:800;margin-bottom:8px}
+.success-desc{font-size:14px;color:var(--t2);margin-bottom:24px;line-height:1.6}
+.success-actions{display:flex;gap:12px;justify-content:center}
+
+/* Footer */
+.footer{padding:20px 24px;background:var(--header);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;margin-top:40px}
+.footer span{font-size:11px;color:var(--t3)}
+.footer a{color:var(--green);text-decoration:none;font-weight:600}
+
+@media(max-width:768px){
+  .nav-links{display:none}
+  .type-cards{grid-template-columns:1fr}
+  .song-preview{flex-direction:column;text-align:center}
+  .sp-stats{justify-content:center}
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-logo">
+    <svg viewBox="0 0 28 28" fill="none"><rect width="28" height="28" rx="6" fill="url(#ng)"/><path d="M7 18L11 10L15 14L19 8L22 12" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><defs><linearGradient id="ng" x1="0" y1="0" x2="28" y2="28"><stop stop-color="#10b981"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs></svg>
+    <div><div class="brand">HITX</div><div class="sub">Song Rights Exchange</div></div>
+  </div>
+  <div class="nav-links">
+    <a href="home.html">Home</a>
+    <a href="index.html">Market</a>
+    <a href="#">Watchlist</a>
+    <a href="portfolio.html">Portfolio</a>
+    <a href="#">Analytics</a>
+    <a href="copyright.html">Copyright</a>
+    <a href="account.html">My Account</a>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px">
+    <span style="font-size:12px;color:var(--t2)">Welcome,</span>
+    <span style="font-size:13px;font-weight:600;color:var(--t1)">Franka Stein</span>
+    <div style="width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--green),var(--cyan));display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff">FS</div>
+    <button class="btn btn-g btn-sm">+ List a Song</button>
+  </div>
+</nav>
+
+<div class="container" id="root"></div>
+
+<div class="success-overlay" id="successOverlay">
+  <div class="success-card">
+    <div class="success-icon">🎉</div>
+    <div class="success-title">Listed on HITX!</div>
+    <div class="success-desc" id="successDesc"></div>
+    <div class="success-actions">
+      <a href="index.html" class="btn btn-g" style="padding:12px 28px;font-size:14px;font-weight:700;border-radius:10px">View on Market</a>
+      <a href="portfolio.html" class="btn btn-o" style="padding:12px 28px;font-size:14px;font-weight:700;border-radius:10px">Back to Portfolio</a>
+    </div>
+  </div>
+</div>
+
+<div class="footer">
+  <span>&copy; 2026 HITX. All rights reserved.</span>
+  <span>Powered by <a href="https://stemsmiths.ai">Stemsmiths</a></span>
+</div>
+
+<script>
+const holdings = [
+  { id:"midnight-protocol",t:"Midnight Protocol",artist:"AURA",real:"Aria Chen",art:"🌌",grad:"linear-gradient(135deg,#0891b2,#8b5cf6)",pic:"aura-photo.png",genre:"Electronic",gc:"cyan",cls:"A",score:94,pctOwned:15,currentPrice:12500,streams:"2.4M",cr:"registered" },
+  { id:"goldmine",t:"Goldmine",artist:"Jax Rivers",real:"Jaxon Rivera",art:"💰",grad:"linear-gradient(135deg,#d97706,#f59e0b)",pic:"jax-photo.png",genre:"Hip-Hop",gc:"amber",cls:"A",score:91,pctOwned:10,currentPrice:8750,streams:"4.1M",cr:"registered" },
+  { id:"crystal-clear",t:"Crystal Clear",artist:"AURA",real:"Aria Chen",art:"💎",grad:"linear-gradient(135deg,#0891b2,#8b5cf6)",pic:"aura-photo.png",genre:"Electronic",gc:"cyan",cls:"C",score:58,pctOwned:50,currentPrice:800,streams:"124K",cr:"pending" },
+  { id:"dirty-south-lemonade",t:"Dirty South Lemonade",artist:"Jax Rivers",real:"Jaxon Rivera",art:"🍋",grad:"linear-gradient(135deg,#d97706,#f59e0b)",pic:"jax-photo.png",genre:"Hip-Hop",gc:"amber",cls:"B",score:70,pctOwned:25,currentPrice:3600,streams:"780K",cr:"registered" }
+];
+
+const params = new URLSearchParams(location.search);
+const songId = params.get('song') || holdings[0].id;
+const song = holdings.find(h => h.id === songId) || holdings[0];
+
+const sc = v => v >= 75 ? 'var(--green)' : v >= 50 ? 'var(--amber)' : 'var(--red)';
+const clsColor = c => c==='A'?'var(--green)':c==='B'?'var(--blue)':c==='C'?'var(--amber)':'var(--red)';
+const clsBg = c => c==='A'?'var(--green-bg)':c==='B'?'var(--blue-bg)':c==='C'?'var(--amber-bg)':'var(--red-bg)';
+const fmt = v => typeof v === 'number' ? v.toLocaleString() : v;
+
+let listingType = 'fixed';
+let pctToSell = Math.min(song.pctOwned, 5);
+let askPrice = song.currentPrice;
+
+function selectType(type) {
+  listingType = type;
+  document.querySelectorAll('.type-card').forEach(c => c.classList.remove('selected'));
+  document.querySelector(`[data-type="${type}"]`).classList.add('selected');
+  updateSummary();
+}
+
+function updatePct(val) {
+  pctToSell = parseInt(val);
+  document.getElementById('pctDisplay').textContent = pctToSell + '%';
+  document.getElementById('pctOfTotal').textContent = `of your ${song.pctOwned}% ownership`;
+  updateSummary();
+}
+
+function updatePrice(val) {
+  askPrice = parseInt(val) || song.currentPrice;
+  updateSummary();
+}
+
+function updateSummary() {
+  const totalVal = Math.round((pctToSell / 100) * askPrice);
+  const fee = Math.round(totalVal * 0.025);
+  const net = totalVal - fee;
+  document.getElementById('sumPct').textContent = pctToSell + '%';
+  document.getElementById('sumPrice').textContent = '$' + fmt(askPrice);
+  document.getElementById('sumType').textContent = listingType === 'fixed' ? 'Fixed Price' : listingType === 'auction' ? 'Auction' : 'Best Offer';
+  document.getElementById('sumValue').textContent = '$' + fmt(totalVal);
+  document.getElementById('sumFee').textContent = '-$' + fmt(fee);
+  document.getElementById('sumNet').textContent = '$' + fmt(net);
+}
+
+function submitListing() {
+  const totalVal = Math.round((pctToSell / 100) * askPrice);
+  document.getElementById('successDesc').innerHTML = `
+    Your <strong>${pctToSell}%</strong> publishing stake in <strong>${song.t}</strong> is now listed on the HITX exchange at <strong>$${fmt(askPrice)}</strong> per share.<br><br>
+    Estimated value: <span class="mono" style="color:var(--green);font-weight:700">$${fmt(totalVal)}</span>
+  `;
+  document.getElementById('successOverlay').classList.add('show');
+}
+
+function render() {
+  document.getElementById('root').innerHTML = `
+    <!-- Steps -->
+    <div class="steps">
+      <div class="step done"><div class="step-num">✓</div><span class="step-label">Select Song</span><div class="step-line"></div></div>
+      <div class="step active"><div class="step-num">2</div><span class="step-label">Set Terms</span><div class="step-line"></div></div>
+      <div class="step"><div class="step-num">3</div><span class="step-label">Review & List</span></div>
+    </div>
+
+    <!-- Page header -->
+    <div class="page-hd">
+      <div class="page-hd-icon">📤</div>
+      <div>
+        <div class="page-title">Sell Publishing Rights</div>
+        <div class="page-sub">List your ownership stake on the HITX exchange</div>
+      </div>
+    </div>
+
+    <!-- Song preview -->
+    <div class="song-preview">
+      <div class="sp-art" style="background:${song.grad}">
+        ${song.pic ? `<img src="${song.pic}" alt="${song.artist}">` : `<span>${song.art}</span>`}
+      </div>
+      <div class="sp-info">
+        <div class="sp-title">${song.art} ${song.t}</div>
+        <div class="sp-artist">by ${song.artist} <span style="color:var(--t3)">${song.real}</span></div>
+        <div class="sp-stats">
+          <div><div class="sp-stat-label">You Own</div><div class="sp-stat-val" style="color:var(--cyan)">${song.pctOwned}%</div></div>
+          <div><div class="sp-stat-label">Market Price</div><div class="sp-stat-val">$${fmt(song.currentPrice)}</div></div>
+          <div><div class="sp-stat-label">Score</div><div class="sp-stat-val" style="color:${sc(song.score)}">${song.score}</div></div>
+          <div><div class="sp-stat-label">Class</div><div class="sp-stat-val" style="color:${clsColor(song.cls)}">${song.cls}</div></div>
+          <div><div class="sp-stat-label">Streams</div><div class="sp-stat-val" style="color:var(--purple)">${song.streams}</div></div>
+          <div><div class="sp-stat-label">Copyright</div><div class="sp-stat-val" style="color:${song.cr==='registered'?'var(--green)':'var(--amber)'}">${song.cr==='registered'?'✓ Reg.':'⏳'}</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Listing Type -->
+    <div class="form-section">
+      <div class="form-label">Listing Type</div>
+      <div class="form-help">Choose how you want to sell your publishing rights on the exchange.</div>
+      <div class="type-cards">
+        <div class="type-card selected" data-type="fixed" onclick="selectType('fixed')">
+          <div class="type-card-icon">💲</div>
+          <div class="type-card-title">Fixed Price</div>
+          <div class="type-card-desc">Set your asking price. Buyers purchase instantly at your price.</div>
+        </div>
+        <div class="type-card" data-type="auction" onclick="selectType('auction')">
+          <div class="type-card-icon">⏱️</div>
+          <div class="type-card-title">Auction</div>
+          <div class="type-card-desc">Set a minimum bid and let the market decide. 7-day auction window.</div>
+        </div>
+        <div class="type-card" data-type="offer" onclick="selectType('offer')">
+          <div class="type-card-icon">🤝</div>
+          <div class="type-card-title">Best Offer</div>
+          <div class="type-card-desc">Accept bids from buyers. You choose which offer to accept.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- How much to sell -->
+    <div class="form-section">
+      <div class="form-label">Publishing % to Sell <span class="req">*</span></div>
+      <div class="form-help">You own ${song.pctOwned}% of this song's publishing. Choose how much to list.</div>
+      <div class="slider-val" id="pctDisplay">${pctToSell}%</div>
+      <div style="font-size:11px;color:var(--t3);text-align:center;margin-bottom:8px" id="pctOfTotal">of your ${song.pctOwned}% ownership</div>
+      <input type="range" min="1" max="${song.pctOwned}" value="${pctToSell}" oninput="updatePct(this.value)" style="width:100%">
+      <div class="slider-labels">
+        <span>1%</span>
+        <span>${Math.round(song.pctOwned/2)}%</span>
+        <span>${song.pctOwned}% (All)</span>
+      </div>
+    </div>
+
+    <!-- Asking Price -->
+    <div class="form-section">
+      <div class="form-label">Asking Price (per 100% share) <span class="req">*</span></div>
+      <div class="form-help">Current market price is <span class="mono" style="color:var(--green)">$${fmt(song.currentPrice)}</span>. Set your price per full share. Your listing value is calculated proportionally.</div>
+      <div class="form-input-prefix">
+        <span class="prefix">$</span>
+        <input type="number" class="form-input" value="${song.currentPrice}" min="1" placeholder="Enter price" oninput="updatePrice(this.value)">
+      </div>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button class="btn btn-o btn-sm" onclick="document.querySelector('input[type=number]').value=${Math.round(song.currentPrice*0.95)};updatePrice(${Math.round(song.currentPrice*0.95)})">-5% Market</button>
+        <button class="btn btn-o btn-sm" onclick="document.querySelector('input[type=number]').value=${song.currentPrice};updatePrice(${song.currentPrice})">Market Price</button>
+        <button class="btn btn-o btn-sm" onclick="document.querySelector('input[type=number]').value=${Math.round(song.currentPrice*1.05)};updatePrice(${Math.round(song.currentPrice*1.05)})">+5% Market</button>
+        <button class="btn btn-o btn-sm" onclick="document.querySelector('input[type=number]').value=${Math.round(song.currentPrice*1.10)};updatePrice(${Math.round(song.currentPrice*1.10)})">+10% Market</button>
+      </div>
+    </div>
+
+    <!-- Duration -->
+    <div class="form-section">
+      <div class="form-label">Listing Duration</div>
+      <div class="form-help">How long should your listing remain active on the exchange?</div>
+      <select class="form-input">
+        <option value="7">7 Days</option>
+        <option value="14">14 Days</option>
+        <option value="30" selected>30 Days</option>
+        <option value="60">60 Days</option>
+        <option value="0">Until Cancelled (GTC)</option>
+      </select>
+    </div>
+
+    <!-- Summary -->
+    <div class="summary">
+      <div class="summary-title">📋 Listing Summary</div>
+      <div class="summary-row">
+        <span class="summary-row-label">Song</span>
+        <span class="summary-row-val">${song.art} ${song.t}</span>
+      </div>
+      <div class="summary-row">
+        <span class="summary-row-label">Publishing % for Sale</span>
+        <span class="summary-row-val" id="sumPct" style="color:var(--cyan)">${pctToSell}%</span>
+      </div>
+      <div class="summary-row">
+        <span class="summary-row-label">Asking Price (per 100%)</span>
+        <span class="summary-row-val" id="sumPrice">$${fmt(askPrice)}</span>
+      </div>
+      <div class="summary-row">
+        <span class="summary-row-label">Listing Type</span>
+        <span class="summary-row-val" id="sumType">Fixed Price</span>
+      </div>
+      <div class="summary-row">
+        <span class="summary-row-label">Listing Value</span>
+        <span class="summary-row-val" id="sumValue" style="color:var(--green)">$${fmt(Math.round((pctToSell/100)*askPrice))}</span>
+      </div>
+      <div class="summary-row">
+        <span class="summary-row-label">HITX Fee (2.5%)</span>
+        <span class="summary-row-val" id="sumFee" style="color:var(--red)">-$${fmt(Math.round((pctToSell/100)*askPrice*0.025))}</span>
+      </div>
+      <div class="summary-total">
+        <span class="summary-total-label">You Receive</span>
+        <span class="summary-total-val" id="sumNet">$${fmt(Math.round((pctToSell/100)*askPrice*0.975))}</span>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="form-actions">
+      <a href="portfolio.html" class="btn btn-o" style="padding:14px 32px;font-size:15px;font-weight:700;border-radius:10px">Cancel</a>
+      <button class="btn btn-list" onclick="submitListing()">List on HITX</button>
+    </div>
+  `;
+}
+
+render();
+</script>
+</body>
+</html>

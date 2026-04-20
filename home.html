@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HITX - The Song Publishing Rights Exchange</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        dark: { 900: '#0a0e17', 800: '#0f1420', 700: '#151b2b', 600: '#1a2236', 500: '#212b42' },
+        gain: { DEFAULT: '#00e676', dim: '#00e67633', bright: '#69f0ae' },
+        loss: { DEFAULT: '#ff1744', dim: '#ff174433', bright: '#ff5252' },
+        accent: { DEFAULT: '#448aff', dim: '#448aff22', bright: '#82b1ff' },
+        gold: { DEFAULT: '#ffd740', dim: '#ffd74033' }
+      },
+      fontFamily: {
+        sans: ['Inter', 'system-ui', 'sans-serif'],
+        mono: ['JetBrains Mono', 'monospace']
+      }
+    }
+  }
+}
+</script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #0a0e17; color: #e0e6f0; font-family: 'Inter', sans-serif; overflow-x: hidden; }
+
+  /* Ticker tape */
+  .ticker-wrap { width: 100%; overflow: hidden; background: linear-gradient(90deg, #0f1420 0%, #151b2b 50%, #0f1420 100%); border-bottom: 1px solid #1a223644; }
+  .ticker { display: flex; width: max-content; animation: ticker-scroll 45s linear infinite; }
+  .ticker:hover { animation-play-state: paused; }
+  @keyframes ticker-scroll { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+  .ticker-item { display: flex; align-items: center; gap: 8px; padding: 10px 28px; white-space: nowrap; font-family: 'JetBrains Mono', monospace; font-size: 13px; border-right: 1px solid #1a223666; }
+
+  /* Glow effects */
+  .glow-green { text-shadow: 0 0 20px #00e67666; }
+  .glow-red { text-shadow: 0 0 20px #ff174466; }
+  .glow-blue { text-shadow: 0 0 30px #448aff44; }
+  .card-glow { box-shadow: 0 0 40px #448aff11, inset 0 1px 0 #ffffff08; }
+  .card-glow:hover { box-shadow: 0 0 60px #448aff22, inset 0 1px 0 #ffffff12; }
+
+  /* Sparklines */
+  .sparkline { filter: drop-shadow(0 0 3px currentColor); }
+
+  /* Gauge */
+  .gauge-ring { transition: stroke-dashoffset 1.5s ease-out; }
+
+  /* Buy button pulse */
+  .btn-buy { position: relative; overflow: hidden; }
+  .btn-buy::before { content: ''; position: absolute; top: 50%; left: 50%; width: 0; height: 0; background: rgba(255,255,255,0.15); border-radius: 50%; transform: translate(-50%, -50%); transition: width 0.6s, height 0.6s; }
+  .btn-buy:hover::before { width: 300px; height: 300px; }
+
+  /* Animated gradient text */
+  .gradient-text { background: linear-gradient(135deg, #448aff 0%, #00e676 40%, #ffd740 70%, #ff1744 100%); background-size: 300% 300%; -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; animation: gradient-shift 6s ease infinite; }
+  @keyframes gradient-shift { 0%,100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+
+  /* Subtle grid bg */
+  .grid-bg { background-image: radial-gradient(circle at 1px 1px, #ffffff06 1px, transparent 0); background-size: 40px 40px; }
+
+  /* Table row hover */
+  .market-row { transition: all 0.2s ease; border-bottom: 1px solid #1a223633; }
+  .market-row:hover { background: #448aff0a; border-bottom-color: #448aff22; }
+
+  /* Pulse dot */
+  .pulse-dot { animation: pulse-ring 2s ease-out infinite; }
+  @keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 #00e67666; } 70% { box-shadow: 0 0 0 8px #00e67600; } 100% { box-shadow: 0 0 0 0 #00e67600; } }
+
+  /* Scroll reveal */
+  .reveal { opacity: 0; transform: translateY(30px); transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* Step connector line */
+  .step-line { position: relative; }
+  .step-line::after { content: ''; position: absolute; top: 32px; left: calc(100% + 8px); width: calc(100% - 16px); height: 2px; background: linear-gradient(90deg, #448aff44, #448aff11); }
+  @media (max-width: 768px) { .step-line::after { display: none; } }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: #0a0e17; }
+  ::-webkit-scrollbar-thumb { background: #1a2236; border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: #212b42; }
+
+  /* Number counter animation */
+  .count-up { font-variant-numeric: tabular-nums; }
+
+  /* Floating particles */
+  .particle { position: absolute; width: 2px; height: 2px; background: #448aff33; border-radius: 50%; animation: float-up linear infinite; pointer-events: none; }
+  @keyframes float-up {
+    0% { opacity: 0; transform: translateY(0) scale(1); }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    100% { opacity: 0; transform: translateY(-100vh) scale(0.5); }
+  }
+
+  /* Bid button */
+  .bid-btn { background: linear-gradient(135deg, #00e676, #00c853); transition: all 0.3s ease; }
+  .bid-btn:hover { background: linear-gradient(135deg, #69f0ae, #00e676); box-shadow: 0 0 30px #00e67644; transform: translateY(-2px); }
+
+  /* Tag styles */
+  .tag { font-size: 11px; padding: 3px 10px; border-radius: 4px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+</style>
+</head>
+<body class="grid-bg">
+
+<!-- Floating particles -->
+<div id="particles" class="fixed inset-0 pointer-events-none z-0"></div>
+
+<!-- ============ TICKER TAPE ============ -->
+<div class="ticker-wrap fixed top-0 left-0 right-0 z-50">
+  <div class="ticker" id="ticker"></div>
+</div>
+
+<!-- ============ NAV ============ -->
+<nav class="fixed top-[41px] left-0 right-0 z-40 bg-dark-900/80 backdrop-blur-xl border-b border-white/5">
+  <div class="max-w-7xl mx-auto px-6 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <div class="flex items-center gap-1">
+        <span class="text-2xl font-black tracking-tight text-white">HIT</span><span class="text-2xl font-black tracking-tight text-accent">X</span>
+      </div>
+      <div class="hidden sm:flex items-center gap-1.5 ml-3">
+        <span class="w-2 h-2 rounded-full bg-gain pulse-dot"></span>
+        <span class="text-xs font-mono text-gain/80">MARKET OPEN</span>
+      </div>
+    </div>
+    <div class="hidden md:flex items-center gap-8 text-sm text-gray-400">
+      <a href="index.html" class="hover:text-white transition-colors">Market</a>
+      <a href="#how-it-works" class="hover:text-white transition-colors">How It Works</a>
+      <a href="#algorithm" class="hover:text-white transition-colors">Algorithm</a>
+      <a href="#featured" class="hover:text-white transition-colors">Featured</a>
+      <a href="copyright.html" class="hover:text-white transition-colors">Copyright</a>
+      <a href="portfolio.html" class="hover:text-white transition-colors">Portfolio</a>
+      <a href="account.html" class="hover:text-white transition-colors">My Account</a>
+    </div>
+    <div class="flex items-center gap-3">
+      <a href="register.html" class="hidden sm:block text-sm font-semibold text-gray-400 hover:text-white transition-colors no-underline">Sign Up</a>
+      <a href="register.html" class="bg-gain hover:bg-gain-bright text-dark-900 text-sm font-bold px-5 py-2 rounded-lg transition-all hover:shadow-lg hover:shadow-gain/20 no-underline">Get Started</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ============ HERO ============ -->
+<section class="relative min-h-screen flex items-center justify-center pt-32 pb-20 px-6">
+  <!-- Hero bg glow -->
+  <div class="absolute top-1/4 left-1/2 -translate-x-1/2 w-[800px] h-[600px] bg-accent/5 rounded-full blur-[120px] pointer-events-none"></div>
+  <div class="absolute top-1/3 left-1/3 w-[400px] h-[400px] bg-gain/3 rounded-full blur-[100px] pointer-events-none"></div>
+
+  <div class="relative z-10 text-center max-w-4xl mx-auto">
+    <div class="inline-flex items-center gap-2 bg-dark-700/60 border border-white/10 rounded-full px-4 py-1.5 mb-8">
+      <span class="w-2 h-2 bg-gain rounded-full pulse-dot"></span>
+      <span class="text-xs font-mono text-gray-300">BETA LAUNCHING Q3 2026</span>
+    </div>
+
+    <h1 class="text-5xl sm:text-6xl lg:text-8xl font-black tracking-tight leading-[0.95] mb-6">
+      <span class="text-white">Trade Song</span><br>
+      <span class="gradient-text">Publishing Rights</span>
+    </h1>
+
+    <p class="text-lg sm:text-xl text-gray-400 max-w-2xl mx-auto mb-6 leading-relaxed">
+      The first exchange for AI-generated music publishing rights. Create with AI. Humanize with real musicians. Copyright it. Trade it.
+    </p>
+
+    <p class="text-base sm:text-lg text-gray-300 italic max-w-xl mx-auto mb-10 leading-relaxed" style="font-style: italic; border-left: 3px solid #448aff; padding-left: 16px; text-align: left;">
+      "I'm not a musician, but I like to own my music. It's a form of collecting art."
+    </p>
+
+    <div class="flex flex-col sm:flex-row gap-4 justify-center mb-16">
+      <a href="register.html" class="bid-btn text-dark-900 font-bold px-8 py-4 rounded-xl text-lg no-underline inline-block">Create Account</a>
+      <a href="welcome.html" class="border border-white/15 text-white font-semibold px-8 py-4 rounded-xl text-lg hover:bg-white/5 transition-all no-underline inline-block text-center">Explore as Demo →</a>
+    </div>
+
+    <!-- Stats bar -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-6 max-w-3xl mx-auto">
+      <div class="text-center">
+        <div class="text-2xl sm:text-3xl font-bold font-mono text-white count-up" data-target="2847">0</div>
+        <div class="text-xs text-gray-500 mt-1 uppercase tracking-wider">Songs Listed</div>
+      </div>
+      <div class="text-center">
+        <div class="text-2xl sm:text-3xl font-bold font-mono text-gain count-up" data-target="14.2" data-suffix="M" data-decimals="1">0</div>
+        <div class="text-xs text-gray-500 mt-1 uppercase tracking-wider">Total Volume</div>
+      </div>
+      <div class="text-center">
+        <div class="text-2xl sm:text-3xl font-bold font-mono text-white count-up" data-target="891">0</div>
+        <div class="text-xs text-gray-500 mt-1 uppercase tracking-wider">Active Traders</div>
+      </div>
+      <div class="text-center">
+        <div class="text-2xl sm:text-3xl font-bold font-mono text-gold count-up" data-target="34" data-suffix="%">0</div>
+        <div class="text-xs text-gray-500 mt-1 uppercase tracking-wider">Avg. ROI</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ LIVE MARKET ============ -->
+<section id="market" class="relative py-20 px-6">
+  <div class="max-w-7xl mx-auto">
+    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-10 gap-4 reveal">
+      <div>
+        <h2 class="text-3xl sm:text-4xl font-bold text-white mb-2">Live Market</h2>
+        <p class="text-gray-400">Real-time publishing rights exchange</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <div class="flex gap-1 bg-dark-700 rounded-lg p-1 border border-white/5">
+          <button class="text-xs font-semibold px-3 py-1.5 rounded-md bg-accent/20 text-accent">All</button>
+          <button class="text-xs font-semibold px-3 py-1.5 rounded-md text-gray-400 hover:text-white transition-colors">Pop</button>
+          <button class="text-xs font-semibold px-3 py-1.5 rounded-md text-gray-400 hover:text-white transition-colors">Hip-Hop</button>
+          <button class="text-xs font-semibold px-3 py-1.5 rounded-md text-gray-400 hover:text-white transition-colors">Country</button>
+          <button class="text-xs font-semibold px-3 py-1.5 rounded-md text-gray-400 hover:text-white transition-colors">R&B</button>
+        </div>
+        <select class="bg-dark-700 border border-white/10 rounded-lg text-xs text-gray-300 px-3 py-2 focus:outline-none focus:border-accent/50">
+          <option>Sort: Success Score</option>
+          <option>Sort: Price (High)</option>
+          <option>Sort: Price (Low)</option>
+          <option>Sort: Trending</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Market Table -->
+    <div class="bg-dark-800/50 rounded-2xl border border-white/5 card-glow overflow-hidden reveal">
+      <!-- Header -->
+      <div class="grid grid-cols-12 gap-4 px-6 py-3 border-b border-white/5 text-xs font-semibold text-gray-500 uppercase tracking-wider">
+        <div class="col-span-4 sm:col-span-3">Song / Artist</div>
+        <div class="hidden sm:block col-span-1">Genre</div>
+        <div class="col-span-2 sm:col-span-2 text-right">Price</div>
+        <div class="hidden sm:block col-span-1 text-center">Score</div>
+        <div class="col-span-2 sm:col-span-2 text-right">Change</div>
+        <div class="hidden md:block col-span-2 text-center">7d Trend</div>
+        <div class="col-span-4 sm:col-span-1 text-right"></div>
+      </div>
+
+      <!-- Rows -->
+      <div id="market-rows"></div>
+    </div>
+
+    <div class="text-center mt-6 reveal">
+      <a href="index.html" class="text-accent hover:text-accent-bright text-sm font-semibold transition-colors no-underline">View All 2,847 Listings &rarr;</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ HOW IT WORKS ============ -->
+<section id="how-it-works" class="relative py-24 px-6">
+  <div class="absolute inset-0 bg-gradient-to-b from-transparent via-accent/[0.02] to-transparent pointer-events-none"></div>
+  <div class="max-w-6xl mx-auto relative z-10">
+    <div class="text-center mb-16 reveal">
+      <h2 class="text-3xl sm:text-4xl font-bold text-white mb-3">From AI Beat to Tradable Asset</h2>
+      <p class="text-gray-400 max-w-xl mx-auto">Four steps to turn your AI-generated music into a copyrighted, tradable publishing right.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+      <!-- Step 1 -->
+      <div class="reveal step-line">
+        <div class="bg-dark-700/50 border border-white/5 rounded-2xl p-6 hover:border-accent/20 transition-all h-full card-glow">
+          <div class="w-14 h-14 bg-accent/10 border border-accent/20 rounded-xl flex items-center justify-center mb-5">
+            <span class="text-2xl font-bold font-mono text-accent">01</span>
+          </div>
+          <h3 class="text-lg font-bold text-white mb-2">Create Your Song</h3>
+          <p class="text-sm text-gray-400 leading-relaxed">Use Suno, Udio, or any AI music tool to generate your track. Genre, mood, lyrics - your creative vision.</p>
+          <div class="flex flex-wrap gap-2 mt-4">
+            <span class="tag bg-dark-500 text-gray-300">Suno</span>
+            <span class="tag bg-dark-500 text-gray-300">Udio</span>
+            <span class="tag bg-dark-500 text-gray-300">Stable Audio</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="reveal step-line" style="transition-delay: 0.1s">
+        <div class="bg-dark-700/50 border border-white/5 rounded-2xl p-6 hover:border-gain/20 transition-all h-full card-glow">
+          <div class="w-14 h-14 bg-gain/10 border border-gain/20 rounded-xl flex items-center justify-center mb-5">
+            <span class="text-2xl font-bold font-mono text-gain">02</span>
+          </div>
+          <h3 class="text-lg font-bold text-white mb-2">Humanize with Stemsmiths</h3>
+          <p class="text-sm text-gray-400 leading-relaxed">Real musicians re-record your stems - drums, bass, guitar, vocals. This human element makes it copyrightable.</p>
+          <div class="flex flex-wrap gap-2 mt-4">
+            <span class="tag bg-gain/10 text-gain">Key Partner</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="reveal step-line" style="transition-delay: 0.2s">
+        <a href="copyright.html" class="block no-underline">
+        <div class="bg-dark-700/50 border border-white/5 rounded-2xl p-6 hover:border-gold/20 transition-all h-full card-glow cursor-pointer">
+          <div class="w-14 h-14 bg-gold/10 border border-gold/20 rounded-xl flex items-center justify-center mb-5">
+            <span class="text-2xl font-bold font-mono text-gold">03</span>
+          </div>
+          <h3 class="text-lg font-bold text-white mb-2">Register Copyright</h3>
+          <p class="text-sm text-gray-400 leading-relaxed">We handle the full US Copyright Office registration. Your publishing rights are legally protected and verifiable.</p>
+          <div class="flex flex-wrap gap-2 mt-4">
+            <span class="tag bg-gold/10 text-gold">USCO</span>
+            <span class="tag bg-dark-500 text-gray-300">Automated</span>
+          </div>
+          <div class="mt-4 text-sm font-semibold text-gold">Register Now &rarr;</div>
+        </div>
+        </a>
+      </div>
+
+      <!-- Step 4 -->
+      <div class="reveal" style="transition-delay: 0.3s">
+        <div class="bg-dark-700/50 border border-white/5 rounded-2xl p-6 hover:border-accent/20 transition-all h-full card-glow">
+          <div class="w-14 h-14 bg-accent/10 border border-accent/20 rounded-xl flex items-center justify-center mb-5">
+            <span class="text-2xl font-bold font-mono text-accent">04</span>
+          </div>
+          <h3 class="text-lg font-bold text-white mb-2">List & Trade</h3>
+          <p class="text-sm text-gray-400 leading-relaxed">Set your price or start an auction. Buyers bid on publishing rights. You earn royalties or cash out.</p>
+          <div class="flex flex-wrap gap-2 mt-4">
+            <span class="tag bg-accent/10 text-accent">Auction</span>
+            <span class="tag bg-dark-500 text-gray-300">Fixed Price</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ THE ALGORITHM ============ -->
+<section id="algorithm" class="relative py-24 px-6">
+  <div class="max-w-6xl mx-auto">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+      <!-- Left: text -->
+      <div class="reveal">
+        <div class="inline-flex items-center gap-2 bg-dark-700/60 border border-white/10 rounded-full px-4 py-1.5 mb-6">
+          <span class="text-xs font-mono text-accent">PROPRIETARY MODEL</span>
+        </div>
+        <h2 class="text-3xl sm:text-4xl font-bold text-white mb-4">The HITX<br>Success Score</h2>
+        <p class="text-gray-400 mb-8 leading-relaxed">Our algorithm analyzes 47 data points to predict a song's commercial viability before it hits the market. Think of it as a credit score for music.</p>
+
+        <div class="space-y-4">
+          <div class="flex items-center gap-4">
+            <div class="w-full">
+              <div class="flex justify-between items-center mb-1.5">
+                <span class="text-sm font-medium text-gray-300">Genre Momentum</span>
+                <span class="text-sm font-mono text-accent">24%</span>
+              </div>
+              <div class="h-2 bg-dark-600 rounded-full overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-accent to-accent-bright rounded-full algo-bar" style="width: 0%" data-width="24%"></div>
+              </div>
+              <p class="text-xs text-gray-500 mt-1">Real-time trend analysis across streaming platforms</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-4">
+            <div class="w-full">
+              <div class="flex justify-between items-center mb-1.5">
+                <span class="text-sm font-medium text-gray-300">Artist Social Reach</span>
+                <span class="text-sm font-mono text-gain">21%</span>
+              </div>
+              <div class="h-2 bg-dark-600 rounded-full overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-gain to-gain-bright rounded-full algo-bar" style="width: 0%" data-width="21%"></div>
+              </div>
+              <p class="text-xs text-gray-500 mt-1">TikTok, Instagram, YouTube subscriber metrics</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-4">
+            <div class="w-full">
+              <div class="flex justify-between items-center mb-1.5">
+                <span class="text-sm font-medium text-gray-300">Platform Distribution</span>
+                <span class="text-sm font-mono text-gold">22%</span>
+              </div>
+              <div class="h-2 bg-dark-600 rounded-full overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-gold to-yellow-300 rounded-full algo-bar" style="width: 0%" data-width="22%"></div>
+              </div>
+              <p class="text-xs text-gray-500 mt-1">Spotify, Apple Music, Amazon, Tidal reach</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-4">
+            <div class="w-full">
+              <div class="flex justify-between items-center mb-1.5">
+                <span class="text-sm font-medium text-gray-300">Stem Quality Score</span>
+                <span class="text-sm font-mono text-purple-400">18%</span>
+              </div>
+              <div class="h-2 bg-dark-600 rounded-full overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-purple-500 to-purple-300 rounded-full algo-bar" style="width: 0%" data-width="18%"></div>
+              </div>
+              <p class="text-xs text-gray-500 mt-1">Stemsmiths musician rating and production quality</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-4">
+            <div class="w-full">
+              <div class="flex justify-between items-center mb-1.5">
+                <span class="text-sm font-medium text-gray-300">Market Comparables</span>
+                <span class="text-sm font-mono text-orange-400">15%</span>
+              </div>
+              <div class="h-2 bg-dark-600 rounded-full overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-orange-500 to-orange-300 rounded-full algo-bar" style="width: 0%" data-width="15%"></div>
+              </div>
+              <p class="text-xs text-gray-500 mt-1">Similar genre/tempo/mood recent sales data</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: visual gauge -->
+      <div class="reveal flex justify-center" style="transition-delay: 0.2s">
+        <div class="relative">
+          <svg width="320" height="320" viewBox="0 0 320 320" class="drop-shadow-2xl">
+            <!-- Background ring -->
+            <circle cx="160" cy="160" r="140" fill="none" stroke="#1a2236" stroke-width="20" />
+            <!-- Score ring -->
+            <circle cx="160" cy="160" r="140" fill="none" stroke="url(#gaugeGrad)" stroke-width="20"
+              stroke-dasharray="880" stroke-dashoffset="880" stroke-linecap="round"
+              transform="rotate(-90 160 160)" class="gauge-ring" id="mainGauge" />
+            <!-- Inner ring -->
+            <circle cx="160" cy="160" r="115" fill="none" stroke="#151b2b" stroke-width="1" />
+            <circle cx="160" cy="160" r="100" fill="#0f1420" />
+            <!-- Center text -->
+            <text x="160" y="145" text-anchor="middle" fill="white" font-family="JetBrains Mono" font-size="52" font-weight="700" id="gaugeNumber">0</text>
+            <text x="160" y="170" text-anchor="middle" fill="#666" font-family="Inter" font-size="12" font-weight="600" letter-spacing="2" text-transform="uppercase">SUCCESS SCORE</text>
+            <text x="160" y="200" text-anchor="middle" fill="#00e676" font-family="JetBrains Mono" font-size="14" font-weight="500">HIGH POTENTIAL</text>
+            <defs>
+              <linearGradient id="gaugeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#ff1744" />
+                <stop offset="30%" stop-color="#ffd740" />
+                <stop offset="70%" stop-color="#00e676" />
+                <stop offset="100%" stop-color="#448aff" />
+              </linearGradient>
+            </defs>
+          </svg>
+          <!-- Decorative dots -->
+          <div class="absolute top-0 right-0 w-3 h-3 bg-accent rounded-full animate-ping opacity-30"></div>
+          <div class="absolute bottom-8 left-4 w-2 h-2 bg-gain rounded-full animate-ping opacity-20" style="animation-delay: 1s"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FEATURED SONG ============ -->
+<section id="featured" class="relative py-24 px-6">
+  <div class="absolute inset-0 bg-gradient-to-b from-transparent via-gain/[0.015] to-transparent pointer-events-none"></div>
+  <div class="max-w-6xl mx-auto relative z-10">
+    <div class="text-center mb-12 reveal">
+      <div class="inline-flex items-center gap-2 bg-gold/10 border border-gold/20 rounded-full px-4 py-1.5 mb-4">
+        <svg class="w-4 h-4 text-gold" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+        <span class="text-xs font-semibold text-gold uppercase tracking-wider">Featured Listing</span>
+      </div>
+      <h2 class="text-3xl sm:text-4xl font-bold text-white">Hot Right Now</h2>
+    </div>
+
+    <div class="bg-dark-800/60 border border-white/5 rounded-3xl overflow-hidden card-glow reveal">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-0">
+        <!-- Left: album art + info -->
+        <div class="p-8 lg:border-r border-white/5">
+          <!-- Album art placeholder -->
+          <div class="w-full aspect-square rounded-2xl bg-gradient-to-br from-purple-900/40 via-blue-900/40 to-teal-900/40 border border-white/10 flex items-center justify-center mb-6 relative overflow-hidden">
+            <div class="absolute inset-0 bg-gradient-to-br from-purple-500/10 to-blue-500/10"></div>
+            <div class="absolute inset-0" style="background-image: radial-gradient(circle at 30% 70%, rgba(139,92,246,0.3) 0%, transparent 50%), radial-gradient(circle at 70% 30%, rgba(59,130,246,0.3) 0%, transparent 50%);"></div>
+            <div class="relative text-center">
+              <svg class="w-16 h-16 text-white/20 mx-auto mb-3" fill="currentColor" viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+              <span class="text-white/40 text-sm font-medium">Cover Art</span>
+            </div>
+          </div>
+
+          <h3 class="text-2xl font-bold text-white mb-1">Neon Highways</h3>
+          <p class="text-gray-400 mb-4">by The Midnight Signal</p>
+
+          <div class="flex flex-wrap gap-2 mb-6">
+            <span class="tag bg-purple-500/15 text-purple-300">Synthwave</span>
+            <span class="tag bg-blue-500/15 text-blue-300">128 BPM</span>
+            <span class="tag bg-teal-500/15 text-teal-300">A Minor</span>
+            <span class="tag bg-pink-500/15 text-pink-300">Nostalgic</span>
+            <span class="tag bg-orange-500/15 text-orange-300">Driving</span>
+          </div>
+
+          <div class="space-y-3 text-sm">
+            <div class="flex justify-between">
+              <span class="text-gray-500">Copyright Reg.</span>
+              <span class="font-mono text-gray-300">SR 0948-271-003</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-gray-500">Listed</span>
+              <span class="text-gray-300">April 12, 2026</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-gray-500">Stems By</span>
+              <span class="text-gain font-medium">Stemsmiths Verified</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-gray-500">Stem Tracks</span>
+              <span class="text-gray-300">Guitar, Bass, Drums, Synth, Vocals</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Center: chart + score -->
+        <div class="p-8 lg:col-span-2">
+          <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-6 gap-4">
+            <div>
+              <div class="flex items-center gap-3 mb-1">
+                <span class="text-4xl font-bold font-mono text-white">$12,450</span>
+                <span class="text-gain font-mono text-lg font-semibold">+18.3%</span>
+              </div>
+              <p class="text-gray-500 text-sm">Current highest bid &middot; 14 active bidders</p>
+            </div>
+            <!-- Mini gauge -->
+            <div class="flex items-center gap-4">
+              <svg width="80" height="80" viewBox="0 0 80 80">
+                <circle cx="40" cy="40" r="34" fill="none" stroke="#1a2236" stroke-width="6" />
+                <circle cx="40" cy="40" r="34" fill="none" stroke="#00e676" stroke-width="6"
+                  stroke-dasharray="214" stroke-dashoffset="36" stroke-linecap="round"
+                  transform="rotate(-90 40 40)" />
+                <text x="40" y="43" text-anchor="middle" fill="white" font-family="JetBrains Mono" font-size="18" font-weight="700">83</text>
+              </svg>
+              <div>
+                <div class="text-sm font-semibold text-white">Success Score</div>
+                <div class="text-xs text-gain">Top 5% of listings</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Price history chart -->
+          <div class="bg-dark-900/50 rounded-xl border border-white/5 p-4 mb-6">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Price History</span>
+              <div class="flex gap-2">
+                <button class="text-xs px-2 py-1 rounded bg-accent/20 text-accent font-semibold">7D</button>
+                <button class="text-xs px-2 py-1 rounded text-gray-500 hover:text-white transition-colors">1M</button>
+                <button class="text-xs px-2 py-1 rounded text-gray-500 hover:text-white transition-colors">ALL</button>
+              </div>
+            </div>
+            <canvas id="priceChart" height="180"></canvas>
+          </div>
+
+          <!-- Bid section -->
+          <div class="flex flex-col sm:flex-row gap-4">
+            <div class="flex-1 bg-dark-900/50 rounded-xl border border-white/5 p-4">
+              <label class="text-xs text-gray-500 uppercase tracking-wider font-semibold mb-2 block">Your Bid</label>
+              <div class="flex items-center gap-2">
+                <span class="text-gray-400 text-xl">$</span>
+                <input type="text" value="12,500" class="bg-transparent text-2xl font-bold font-mono text-white w-full focus:outline-none" readonly>
+              </div>
+            </div>
+            <button class="bid-btn text-dark-900 font-bold px-10 py-4 rounded-xl text-lg whitespace-nowrap self-end">
+              Place Bid &rarr;
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CTA ============ -->
+<section class="relative py-24 px-6">
+  <div class="max-w-3xl mx-auto text-center reveal">
+    <h2 class="text-3xl sm:text-5xl font-bold text-white mb-4">The future of music is tradable.</h2>
+    <p class="text-gray-400 text-lg mb-10 max-w-xl mx-auto">Join the waitlist and be among the first to trade AI-generated publishing rights on HITX.</p>
+    <div class="flex flex-col sm:flex-row gap-3 justify-center max-w-md mx-auto">
+      <input type="email" placeholder="your@email.com" class="flex-1 bg-dark-700 border border-white/10 rounded-xl px-5 py-4 text-white placeholder-gray-500 focus:outline-none focus:border-accent/50 font-mono text-sm">
+      <button class="bid-btn text-dark-900 font-bold px-8 py-4 rounded-xl whitespace-nowrap">Get Early Access</button>
+    </div>
+    <p class="text-xs text-gray-600 mt-4">No spam. We'll notify you when beta launches.</p>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer class="border-t border-white/5 py-12 px-6">
+  <div class="max-w-7xl mx-auto">
+    <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+      <div class="flex items-center gap-6">
+        <div class="flex items-center gap-1">
+          <span class="text-xl font-black text-white">HIT</span><span class="text-xl font-black text-accent">X</span>
+        </div>
+        <span class="text-gray-600 text-sm">|</span>
+        <span class="text-gray-500 text-sm">The Song Publishing Rights Exchange</span>
+      </div>
+      <div class="flex items-center gap-6 text-sm text-gray-500">
+        <span>Powered by <a href="https://stemsmiths.ai" class="text-gain hover:text-gain-bright transition-colors font-medium">Stemsmiths</a></span>
+        <span class="text-gray-700">|</span>
+        <span>&copy; 2026 HITX. All rights reserved.</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ============ MARKET DATA ============
+const songs = [
+  { name: "Midnight in Memphis", artist: "Jade Rivers", genre: "Country", genreColor: "bg-amber-500/15 text-amber-300", price: 8750, change: 12.4, score: 87, up: true, spark: [40,38,42,45,43,48,52,55,53,58,62,60,65] },
+  { name: "CTRL+Z My Heart", artist: "VXNM", genre: "Pop", genreColor: "bg-pink-500/15 text-pink-300", price: 15200, change: 8.7, score: 92, up: true, spark: [30,35,33,40,38,42,45,48,50,52,55,54,58] },
+  { name: "Southside Sermon", artist: "Deacon Blaze", genre: "Hip-Hop", genreColor: "bg-orange-500/15 text-orange-300", price: 22100, change: -3.2, score: 78, up: false, spark: [60,58,55,52,55,53,50,48,52,49,47,48,45] },
+  { name: "Binary Sunset", artist: "Aethon", genre: "Electronic", genreColor: "bg-cyan-500/15 text-cyan-300", price: 6300, change: 31.5, score: 71, up: true, spark: [20,22,25,24,28,35,38,42,48,55,60,58,65] },
+  { name: "Silk & Smoke", artist: "Lyra Moon", genre: "R&B", genreColor: "bg-purple-500/15 text-purple-300", price: 11400, change: 5.1, score: 84, up: true, spark: [45,44,46,48,47,50,49,52,51,53,55,54,56] },
+  { name: "Barbed Wire Lullaby", artist: "Colt Westin", genre: "Country", genreColor: "bg-amber-500/15 text-amber-300", price: 9200, change: -1.8, score: 69, up: false, spark: [50,52,51,49,48,50,47,46,48,45,44,46,43] },
+  { name: "404 Not Found", artist: "glitchkid", genre: "Electronic", genreColor: "bg-cyan-500/15 text-cyan-300", price: 4800, change: 45.2, score: 63, up: true, spark: [15,18,17,22,25,30,28,35,40,45,50,55,62] },
+  { name: "Velvet Thunder", artist: "The Carmine", genre: "Pop", genreColor: "bg-pink-500/15 text-pink-300", price: 18900, change: 2.3, score: 91, up: true, spark: [48,50,49,51,52,50,53,52,54,53,55,54,56] },
+  { name: "Ghost in the Groove", artist: "Phantom J", genre: "Hip-Hop", genreColor: "bg-orange-500/15 text-orange-300", price: 13600, change: -6.1, score: 76, up: false, spark: [65,62,60,58,55,57,53,50,52,48,47,45,42] },
+  { name: "Afterglow", artist: "Sable Ray", genre: "R&B", genreColor: "bg-purple-500/15 text-purple-300", price: 7500, change: 22.8, score: 80, up: true, spark: [30,32,35,38,36,40,42,45,48,52,55,58,60] },
+];
+
+// ============ TICKER ============
+function buildTicker() {
+  const el = document.getElementById('ticker');
+  const tickerData = [
+    ...songs.map(s => ({ name: s.name, artist: s.artist, price: s.price, change: s.change, up: s.up })),
+    { name: "Dreamcatcher", artist: "Nova Pulse", price: 5600, change: 14.2, up: true },
+    { name: "Rust & Rain", artist: "Iron Valley", price: 8100, change: -2.7, up: false },
+    { name: "Champagne Problems", artist: "Luxe", price: 25400, change: 6.9, up: true },
+    { name: "Bassline Religion", artist: "SubFreq", price: 3200, change: 52.1, up: true },
+    { name: "Paper Trails", artist: "Anon.", price: 19800, change: -0.4, up: false },
+  ];
+  const html = tickerData.map(t => `
+    <div class="ticker-item">
+      <span class="text-gray-400">${t.name}</span>
+      <span class="font-semibold text-white">$${t.price.toLocaleString()}</span>
+      <span class="${t.up ? 'text-gain' : 'text-loss'}">${t.up ? '&#9650;' : '&#9660;'} ${Math.abs(t.change)}%</span>
+    </div>
+  `).join('');
+  el.innerHTML = html + html; // duplicate for seamless scroll
+}
+
+// ============ SPARKLINE SVG ============
+function sparklineSVG(data, up) {
+  const w = 100, h = 32;
+  const min = Math.min(...data), max = Math.max(...data);
+  const range = max - min || 1;
+  const points = data.map((v, i) => {
+    const x = (i / (data.length - 1)) * w;
+    const y = h - ((v - min) / range) * h;
+    return `${x},${y}`;
+  }).join(' ');
+  const color = up ? '#00e676' : '#ff1744';
+  const fillColor = up ? 'rgba(0,230,118,0.08)' : 'rgba(255,23,68,0.08)';
+  // area fill
+  const firstPoint = `0,${h}`;
+  const lastPoint = `${w},${h}`;
+  const areaPoints = `${firstPoint} ${points} ${lastPoint}`;
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" class="sparkline">
+    <polygon points="${areaPoints}" fill="${fillColor}" />
+    <polyline points="${points}" fill="none" stroke="${color}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+  </svg>`;
+}
+
+// ============ MARKET ROWS ============
+function buildMarket() {
+  const container = document.getElementById('market-rows');
+  container.innerHTML = songs.map((s, i) => `
+    <div class="market-row grid grid-cols-12 gap-4 px-6 py-4 items-center" style="animation: fadeIn 0.3s ease ${i * 0.05}s both">
+      <div class="col-span-4 sm:col-span-3">
+        <div class="font-semibold text-white text-sm">${s.name}</div>
+        <div class="text-xs text-gray-500">${s.artist}</div>
+      </div>
+      <div class="hidden sm:block col-span-1">
+        <span class="tag ${s.genreColor}">${s.genre}</span>
+      </div>
+      <div class="col-span-2 sm:col-span-2 text-right">
+        <span class="font-mono font-semibold text-white text-sm">$${s.price.toLocaleString()}</span>
+      </div>
+      <div class="hidden sm:flex col-span-1 justify-center">
+        <div class="w-10 h-10 rounded-lg ${s.score >= 80 ? 'bg-gain/10' : s.score >= 70 ? 'bg-gold/10' : 'bg-orange-500/10'} flex items-center justify-center">
+          <span class="font-mono font-bold text-sm ${s.score >= 80 ? 'text-gain' : s.score >= 70 ? 'text-gold' : 'text-orange-400'}">${s.score}</span>
+        </div>
+      </div>
+      <div class="col-span-2 sm:col-span-2 text-right">
+        <span class="font-mono text-sm font-semibold ${s.up ? 'text-gain' : 'text-loss'}">
+          ${s.up ? '&#9650;' : '&#9660;'} ${Math.abs(s.change)}%
+        </span>
+      </div>
+      <div class="hidden md:flex col-span-2 justify-center">
+        ${sparklineSVG(s.spark, s.up)}
+      </div>
+      <div class="col-span-4 sm:col-span-1 text-right">
+        <button class="btn-buy bg-accent/10 hover:bg-accent/25 text-accent text-xs font-bold px-3 py-1.5 rounded-lg transition-all border border-accent/20 hover:border-accent/40">BUY</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ============ PRICE CHART ============
+function buildPriceChart() {
+  const ctx = document.getElementById('priceChart').getContext('2d');
+  const labels = ['Apr 12','Apr 13','Apr 14','Apr 15','Apr 16','Apr 17','Apr 18','Apr 19'];
+  const data = [8200, 8800, 9100, 9600, 10200, 11100, 11800, 12450];
+
+  const gradient = ctx.createLinearGradient(0, 0, 0, 180);
+  gradient.addColorStop(0, 'rgba(0, 230, 118, 0.15)');
+  gradient.addColorStop(1, 'rgba(0, 230, 118, 0)');
+
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [{
+        data,
+        borderColor: '#00e676',
+        borderWidth: 2,
+        backgroundColor: gradient,
+        fill: true,
+        tension: 0.4,
+        pointRadius: 0,
+        pointHoverRadius: 6,
+        pointHoverBackgroundColor: '#00e676',
+        pointHoverBorderColor: '#fff',
+        pointHoverBorderWidth: 2,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: {
+        backgroundColor: '#0f1420',
+        borderColor: '#1a223666',
+        borderWidth: 1,
+        titleColor: '#888',
+        bodyColor: '#fff',
+        bodyFont: { family: 'JetBrains Mono', weight: '600' },
+        padding: 12,
+        displayColors: false,
+        callbacks: { label: ctx => `$${ctx.parsed.y.toLocaleString()}` }
+      }},
+      scales: {
+        x: { grid: { color: '#ffffff06' }, ticks: { color: '#555', font: { size: 11, family: 'JetBrains Mono' } }, border: { display: false } },
+        y: { grid: { color: '#ffffff06' }, ticks: { color: '#555', font: { size: 11, family: 'JetBrains Mono' }, callback: v => '$'+v.toLocaleString() }, border: { display: false } }
+      },
+      interaction: { intersect: false, mode: 'index' }
+    }
+  });
+}
+
+// ============ COUNT UP ANIMATION ============
+function animateCounters() {
+  document.querySelectorAll('.count-up').forEach(el => {
+    const target = parseFloat(el.dataset.target);
+    const suffix = el.dataset.suffix || '';
+    const decimals = parseInt(el.dataset.decimals || '0');
+    const duration = 2000;
+    const start = performance.now();
+    function update(now) {
+      const progress = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3); // ease out cubic
+      const current = target * eased;
+      el.textContent = (decimals > 0 ? current.toFixed(decimals) : Math.floor(current).toLocaleString()) + suffix;
+      if (progress < 1) requestAnimationFrame(update);
+    }
+    requestAnimationFrame(update);
+  });
+}
+
+// ============ GAUGE ANIMATION ============
+function animateGauge() {
+  const gauge = document.getElementById('mainGauge');
+  const numEl = document.getElementById('gaugeNumber');
+  const targetScore = 83;
+  const circumference = 880;
+  const targetOffset = circumference - (circumference * targetScore / 100);
+
+  setTimeout(() => {
+    gauge.style.strokeDashoffset = targetOffset;
+  }, 500);
+
+  // Animate number
+  let current = 0;
+  const interval = setInterval(() => {
+    current++;
+    numEl.textContent = current;
+    if (current >= targetScore) clearInterval(interval);
+  }, 20);
+}
+
+// ============ ALGO BARS ============
+function animateAlgoBars() {
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        document.querySelectorAll('.algo-bar').forEach(bar => {
+          setTimeout(() => { bar.style.width = bar.dataset.width; }, 300);
+        });
+        observer.disconnect();
+      }
+    });
+  }, { threshold: 0.3 });
+  const section = document.getElementById('algorithm');
+  if (section) observer.observe(section);
+}
+
+// ============ SCROLL REVEAL ============
+function initReveal() {
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+}
+
+// ============ PARTICLES ============
+function spawnParticles() {
+  const container = document.getElementById('particles');
+  setInterval(() => {
+    if (document.querySelectorAll('.particle').length > 15) return;
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.left = Math.random() * 100 + '%';
+    p.style.bottom = '0';
+    p.style.animationDuration = (8 + Math.random() * 12) + 's';
+    p.style.width = p.style.height = (1 + Math.random() * 2) + 'px';
+    container.appendChild(p);
+    setTimeout(() => p.remove(), 20000);
+  }, 1500);
+}
+
+// ============ LIVE PRICE SIMULATION ============
+function simulateLivePrices() {
+  setInterval(() => {
+    const rows = document.querySelectorAll('.market-row');
+    const idx = Math.floor(Math.random() * rows.length);
+    const row = rows[idx];
+    if (!row) return;
+    const priceEl = row.querySelector('.font-mono.font-semibold.text-white');
+    if (!priceEl) return;
+    const currentPrice = parseInt(priceEl.textContent.replace(/[$,]/g, ''));
+    const delta = Math.floor((Math.random() - 0.45) * currentPrice * 0.008);
+    const newPrice = currentPrice + delta;
+    priceEl.textContent = '$' + newPrice.toLocaleString();
+    // Flash effect
+    priceEl.style.transition = 'color 0.3s';
+    priceEl.style.color = delta >= 0 ? '#00e676' : '#ff1744';
+    setTimeout(() => { priceEl.style.color = '#fff'; }, 600);
+  }, 2500);
+}
+
+// ============ INIT ============
+document.addEventListener('DOMContentLoaded', () => {
+  buildTicker();
+  buildMarket();
+  buildPriceChart();
+  animateCounters();
+  animateGauge();
+  animateAlgoBars();
+  initReveal();
+  spawnParticles();
+  simulateLivePrices();
+});
+
+// Fade-in keyframe
+const style = document.createElement('style');
+style.textContent = `@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }`;
+document.head.appendChild(style);
+</script>
+
+</body>
+</html>

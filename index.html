@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HITX | Song Publishing Rights Exchange</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg-primary: #0a0e17;
+  --bg-secondary: #111827;
+  --bg-card: #151c2c;
+  --bg-row-hover: #1a2236;
+  --bg-header: #0d1220;
+  --border: #1e2a3a;
+  --text-primary: #e5e7eb;
+  --text-secondary: #9ca3af;
+  --text-muted: #6b7280;
+  --green: #10b981;
+  --green-bg: rgba(16, 185, 129, 0.1);
+  --red: #ef4444;
+  --red-bg: rgba(239, 68, 68, 0.1);
+  --blue: #3b82f6;
+  --blue-bg: rgba(59, 130, 246, 0.1);
+  --amber: #f59e0b;
+  --amber-bg: rgba(245, 158, 11, 0.1);
+  --purple: #8b5cf6;
+  --purple-bg: rgba(139, 92, 246, 0.1);
+  --cyan: #06b6d4;
+}
+
+body {
+  font-family: 'Inter', -apple-system, sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  min-height: 100vh;
+}
+
+/* ── TICKER TAPE ─────────────────────────────────────── */
+.ticker-wrap {
+  background: #060a12;
+  border-bottom: 1px solid var(--border);
+  overflow: hidden;
+  height: 36px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.ticker {
+  display: flex;
+  animation: tickerScroll 45s linear infinite;
+  white-space: nowrap;
+  height: 36px;
+  align-items: center;
+}
+.ticker:hover { animation-play-state: paused; }
+.ticker-item {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 24px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  gap: 8px;
+  border-right: 1px solid var(--border);
+  height: 100%;
+}
+.ticker-item .name { color: var(--text-secondary); font-weight: 500; }
+.ticker-item .price { color: var(--text-primary); font-weight: 600; }
+.ticker-item .change.up { color: var(--green); }
+.ticker-item .change.down { color: var(--red); }
+@keyframes tickerScroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+/* ── NAV ─────────────────────────────────────────────── */
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 24px;
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 36px;
+  z-index: 99;
+}
+.nav-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.nav-logo svg { width: 28px; height: 28px; }
+.nav-logo .brand {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  background: linear-gradient(135deg, var(--green), var(--cyan));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.nav-logo .sub {
+  font-size: 10px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+}
+.nav-links {
+  display: flex;
+  gap: 4px;
+}
+.nav-links a {
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 6px 14px;
+  border-radius: 6px;
+  transition: all 0.2s;
+}
+.nav-links a:hover, .nav-links a.active {
+  color: var(--text-primary);
+  background: var(--bg-card);
+}
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.nav-search {
+  display: flex;
+  align-items: center;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 12px;
+  gap: 8px;
+}
+.nav-search input {
+  background: none;
+  border: none;
+  color: var(--text-primary);
+  font-size: 13px;
+  width: 200px;
+  outline: none;
+  font-family: 'Inter', sans-serif;
+}
+.nav-search input::placeholder { color: var(--text-muted); }
+.nav-search svg { width: 16px; height: 16px; color: var(--text-muted); }
+.btn-trade {
+  background: var(--green);
+  color: #fff;
+  border: none;
+  padding: 8px 20px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: 'Inter', sans-serif;
+}
+.btn-trade:hover { background: #059669; transform: translateY(-1px); }
+
+/* ── MARKET STATS BAR ────────────────────────────────── */
+.stats-bar {
+  display: flex;
+  justify-content: space-between;
+  padding: 14px 24px;
+  background: var(--bg-header);
+  border-bottom: 1px solid var(--border);
+  gap: 16px;
+}
+.stat-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.stat-label {
+  font-size: 11px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.stat-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  font-weight: 600;
+}
+.stat-value.green { color: var(--green); }
+
+/* ── TOOLBAR ─────────────────────────────────────────── */
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 24px;
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border);
+}
+.toolbar-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.filter-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: 'Inter', sans-serif;
+}
+.filter-btn:hover, .filter-btn.active {
+  border-color: var(--green);
+  color: var(--green);
+  background: var(--green-bg);
+}
+.filter-btn .count {
+  background: var(--border);
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+}
+.toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.view-toggle {
+  display: flex;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.view-toggle button {
+  padding: 6px 10px;
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.view-toggle button.active {
+  background: var(--border);
+  color: var(--text-primary);
+}
+.sort-select {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-family: 'Inter', sans-serif;
+  cursor: pointer;
+}
+
+/* ── TABLE ───────────────────────────────────────────── */
+.table-wrap {
+  overflow-x: auto;
+  background: var(--bg-primary);
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 1200px;
+}
+thead {
+  position: sticky;
+  top: 86px;
+  z-index: 50;
+}
+thead th {
+  background: var(--bg-header);
+  padding: 10px 16px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition: color 0.2s;
+}
+thead th:hover { color: var(--text-secondary); }
+thead th .sort-arrow { margin-left: 4px; opacity: 0.4; }
+thead th.sorted .sort-arrow { opacity: 1; color: var(--green); }
+tbody tr {
+  border-bottom: 1px solid var(--border);
+  transition: background 0.15s;
+  cursor: pointer;
+}
+tbody tr:hover { background: var(--bg-row-hover); }
+tbody td {
+  padding: 12px 16px;
+  font-size: 13px;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+/* Song cell */
+.song-cell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.song-art {
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+.song-info .title {
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--text-primary);
+}
+.song-info .artist {
+  font-size: 11px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+/* Genre tag */
+.genre-tag {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+.genre-pop { background: var(--purple-bg); color: var(--purple); }
+.genre-hiphop { background: var(--amber-bg); color: var(--amber); }
+.genre-country { background: rgba(234, 88, 12, 0.1); color: #ea580c; }
+.genre-electronic { background: rgba(6, 182, 212, 0.1); color: var(--cyan); }
+.genre-rnb { background: rgba(236, 72, 153, 0.1); color: #ec4899; }
+.genre-rock { background: rgba(239, 68, 68, 0.1); color: var(--red); }
+.genre-indie { background: rgba(34, 197, 94, 0.1); color: #22c55e; }
+.genre-latin { background: rgba(251, 146, 60, 0.1); color: #fb923c; }
+
+/* Publisher */
+.publisher {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+/* Social strength gauge */
+.social-gauge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.social-bars {
+  display: flex;
+  gap: 2px;
+  align-items: flex-end;
+  height: 18px;
+}
+.social-bar {
+  width: 3px;
+  border-radius: 1px;
+  transition: background 0.2s;
+}
+.social-bar.filled { background: var(--green); }
+.social-bar.empty { background: var(--border); }
+.social-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Distribution class */
+.dist-class {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 24px;
+  border-radius: 4px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 700;
+}
+.class-a { background: rgba(16, 185, 129, 0.15); color: var(--green); border: 1px solid rgba(16, 185, 129, 0.3); }
+.class-b { background: rgba(59, 130, 246, 0.15); color: var(--blue); border: 1px solid rgba(59, 130, 246, 0.3); }
+.class-c { background: rgba(245, 158, 11, 0.15); color: var(--amber); border: 1px solid rgba(245, 158, 11, 0.3); }
+.class-d { background: rgba(239, 68, 68, 0.15); color: var(--red); border: 1px solid rgba(239, 68, 68, 0.3); }
+
+.dist-label {
+  font-size: 10px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+/* Score */
+.score-cell {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.score-badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+.score-high { background: var(--green-bg); color: var(--green); }
+.score-mid { background: var(--amber-bg); color: var(--amber); }
+.score-low { background: var(--red-bg); color: var(--red); }
+
+/* Price */
+.price-cell {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+/* Change */
+.change-cell {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.change-cell.up { color: var(--green); }
+.change-cell.down { color: var(--red); }
+
+/* Sparkline */
+.sparkline { height: 30px; width: 80px; }
+
+/* Volume */
+.volume-cell {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+/* Copyright */
+.copyright-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 500;
+}
+.copyright-registered {
+  background: var(--green-bg);
+  color: var(--green);
+}
+.copyright-pending {
+  background: var(--amber-bg);
+  color: var(--amber);
+}
+
+/* Action button */
+.btn-buy {
+  padding: 6px 16px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: none;
+  font-family: 'Inter', sans-serif;
+}
+.btn-buy.buy {
+  background: var(--green);
+  color: #fff;
+}
+.btn-buy.buy:hover { background: #059669; }
+.btn-buy.bid {
+  background: none;
+  border: 1px solid var(--green);
+  color: var(--green);
+}
+.btn-buy.bid:hover { background: var(--green-bg); }
+
+/* ── PAGINATION ──────────────────────────────────────── */
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 24px;
+  background: var(--bg-secondary);
+  border-top: 1px solid var(--border);
+}
+.page-info {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.page-buttons {
+  display: flex;
+  gap: 4px;
+}
+.page-btn {
+  padding: 6px 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  cursor: pointer;
+  font-family: 'JetBrains Mono', monospace;
+  transition: all 0.2s;
+}
+.page-btn:hover, .page-btn.active {
+  border-color: var(--green);
+  color: var(--green);
+}
+
+/* ── FOOTER ──────────────────────────────────────────── */
+.footer {
+  padding: 20px 24px;
+  background: var(--bg-header);
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.footer-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.footer-text {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.footer-link {
+  font-size: 11px;
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+.footer-link:hover { color: var(--green); }
+.powered-by {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.powered-by a {
+  color: var(--green);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+/* ── LIVE PULSE ──────────────────────────────────────── */
+.live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--green);
+  display: inline-block;
+  animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); }
+  50% { opacity: 0.7; box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+}
+
+/* ── RESPONSIVE ──────────────────────────────────────── */
+@media (max-width: 768px) {
+  .nav-links, .nav-search, .stats-bar { display: none; }
+  .toolbar { flex-wrap: wrap; gap: 8px; }
+  .toolbar-left { overflow-x: auto; }
+  .table-wrap { display: none; }
+  .pagination { display: none; }
+  .mobile-cards { display: flex !important; }
+}
+
+/* Mobile song cards */
+.mobile-cards {
+  display: none;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+}
+.m-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: .2s;
+}
+.m-card:active { background: var(--bg-row-hover); }
+.m-play {
+  width: 40px; height: 40px; border-radius: 50%; border: none;
+  background: rgba(16,185,129,.15); color: var(--green);
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; transition: .2s;
+}
+.m-play.playing { background: var(--green); color: #fff; }
+.m-play svg { width: 16px; height: 16px; }
+.m-art {
+  width: 44px; height: 44px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; flex-shrink: 0;
+}
+.m-info { flex: 1; min-width: 0; }
+.m-title { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.m-artist { font-size: 11px; color: var(--text-secondary); margin-top: 1px; }
+.m-right { text-align: right; flex-shrink: 0; }
+.m-price { font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 700; }
+.m-change { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600; margin-top: 2px; }
+.m-score {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px; border-radius: 6px; font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; font-weight: 700; margin-top: 4px;
+}
+
+/* Play button */
+.play-btn{width:32px;height:32px;border-radius:50%;border:none;background:rgba(16,185,129,.15);color:var(--green);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;flex-shrink:0;position:relative;z-index:10}
+.play-btn:hover{background:var(--green);color:#fff;transform:scale(1.1)}
+.play-btn.playing{background:var(--green);color:#fff;box-shadow:0 0 12px rgba(16,185,129,.4)}
+.play-btn svg{width:14px;height:14px}
+
+/* Mini player bar */
+.mini-player{position:fixed;bottom:0;left:0;right:0;background:var(--bg-header);border-top:1px solid var(--border);padding:10px 24px;display:flex;align-items:center;gap:16px;z-index:200;transform:translateY(100%);transition:transform .3s}
+.mini-player.show{transform:translateY(0)}
+.mini-player .mp-info{flex:1;min-width:0}
+.mini-player .mp-title{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini-player .mp-artist{font-size:11px;color:var(--text-secondary)}
+.mini-player .mp-progress{flex:2;height:4px;background:var(--border);border-radius:2px;cursor:pointer;position:relative}
+.mini-player .mp-fill{height:100%;background:var(--green);border-radius:2px;transition:width .1s linear}
+.mini-player .mp-time{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text-muted);min-width:80px;text-align:center}
+
+/* Price flash animation */
+@keyframes flashGreen {
+  0% { background: rgba(16, 185, 129, 0.2); }
+  100% { background: transparent; }
+}
+@keyframes flashRed {
+  0% { background: rgba(239, 68, 68, 0.2); }
+  100% { background: transparent; }
+}
+tr.flash-green { animation: flashGreen 0.6s ease-out; }
+tr.flash-red { animation: flashRed 0.6s ease-out; }
+</style>
+</head>
+<body>
+
+<!-- TICKER TAPE -->
+<div class="ticker-wrap">
+  <div class="ticker" id="ticker"></div>
+</div>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-logo">
+    <svg viewBox="0 0 28 28" fill="none">
+      <rect width="28" height="28" rx="6" fill="url(#navGrad)"/>
+      <path d="M7 18L11 10L15 14L19 8L22 12" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <defs><linearGradient id="navGrad" x1="0" y1="0" x2="28" y2="28"><stop stop-color="#10b981"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs>
+    </svg>
+    <div>
+      <div class="brand">HITX</div>
+      <div class="sub">Song Rights Exchange</div>
+    </div>
+  </div>
+  <div class="nav-links">
+    <a href="home.html">Home</a>
+    <a href="index.html" class="active">Market</a>
+    <a href="#">Watchlist</a>
+    <a href="portfolio.html">Portfolio</a>
+    <a href="#">Analytics</a>
+    <a href="copyright.html">Copyright</a>
+    <a href="account.html">My Account</a>
+  </div>
+  <div class="nav-right">
+    <div class="nav-search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="text" placeholder="Search songs, artists, genres...">
+    </div>
+    <button class="btn-trade">+ List a Song</button>
+  </div>
+</nav>
+
+<!-- STATS BAR -->
+<div class="stats-bar">
+  <div class="stat-item">
+    <span class="live-dot"></span>
+    <span class="stat-label">Market Status</span>
+    <span class="stat-value green">OPEN</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-label">Listed Songs</span>
+    <span class="stat-value" style="color:var(--text-primary)">2,847</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-label">24h Volume</span>
+    <span class="stat-value green">$1.24M</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-label">Avg. Score</span>
+    <span class="stat-value" style="color:var(--cyan)">67.3</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-label">Active Traders</span>
+    <span class="stat-value" style="color:var(--text-primary)">891</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-label">Copyright Queue</span>
+    <span class="stat-value" style="color:var(--amber)">34</span>
+  </div>
+</div>
+
+<!-- TOOLBAR -->
+<div class="toolbar">
+  <div class="toolbar-left">
+    <select class="sort-select" onchange="filterGenre(this.value)" style="min-width:160px">
+      <option value="All">Genre: All (20)</option>
+      <option value="Pop">Pop (4)</option>
+      <option value="Hip-Hop">Hip-Hop (4)</option>
+      <option value="Country">Country (3)</option>
+      <option value="Electronic">Electronic (3)</option>
+      <option value="R&B">R&B (2)</option>
+      <option value="Rock">Rock (2)</option>
+      <option value="Indie">Indie (1)</option>
+      <option value="Latin">Latin (1)</option>
+    </select>
+    <select class="sort-select" onchange="filterClass(this.value)" style="min-width:140px">
+      <option value="All">Class: All</option>
+      <option value="A">Class A - Intl.</option>
+      <option value="B">Class B - Domestic</option>
+      <option value="C">Class C - Minimal</option>
+      <option value="D">Class D - None</option>
+    </select>
+  </div>
+  <div class="toolbar-right">
+    <select class="sort-select" onchange="sortTable(this.value)">
+      <option value="score-desc">Sort: Score (High to Low)</option>
+      <option value="score-asc">Sort: Score (Low to High)</option>
+      <option value="price-desc">Sort: Price (High to Low)</option>
+      <option value="price-asc">Sort: Price (Low to High)</option>
+      <option value="change-desc">Sort: Gainers</option>
+      <option value="change-asc">Sort: Losers</option>
+      <option value="social-desc">Sort: Social (High to Low)</option>
+      <option value="volume-desc">Sort: Volume (High to Low)</option>
+    </select>
+    <div class="view-toggle">
+      <button class="active" title="Table view">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>
+      </button>
+      <button title="Card view">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- TABLE -->
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th style="width:40px">#</th>
+        <th class="sorted" onclick="sortTable('score-desc')">Song / Artist <span class="sort-arrow">&#9660;</span></th>
+        <th>Genre</th>
+        <th>Publisher</th>
+        <th>Social <span class="sort-arrow">&#9660;</span></th>
+        <th>Class</th>
+        <th>Score <span class="sort-arrow">&#9660;</span></th>
+        <th>% Pub. Avail.</th>
+        <th>Market Value <span class="sort-arrow">&#9660;</span></th>
+        <th>24h Change</th>
+        <th>7d Trend</th>
+        <th>Volume</th>
+        <th>Copyright</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody id="songTable"></tbody>
+  </table>
+</div>
+
+<!-- PAGINATION -->
+<div class="pagination">
+  <div class="page-info">Showing 1-20 of 2,847 listings</div>
+  <div class="page-buttons">
+    <button class="page-btn">&laquo;</button>
+    <button class="page-btn active">1</button>
+    <button class="page-btn">2</button>
+    <button class="page-btn">3</button>
+    <button class="page-btn">...</button>
+    <button class="page-btn">143</button>
+    <button class="page-btn">&raquo;</button>
+  </div>
+</div>
+
+<!-- MOBILE CARDS -->
+<div class="mobile-cards" id="mobileCards"></div>
+
+<!-- MINI PLAYER -->
+<div class="mini-player" id="miniPlayer">
+  <button class="play-btn playing" id="mpPlayBtn" onclick="toggleMiniPlayer()" style="width:36px;height:36px">
+    <svg viewBox="0 0 24 24" fill="currentColor" id="mpIcon"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+  </button>
+  <div class="mp-info">
+    <div class="mp-title" id="mpTitle">---</div>
+    <div class="mp-artist" id="mpArtist">---</div>
+  </div>
+  <span class="mp-time" id="mpTimeLeft">0:00</span>
+  <div class="mp-progress" onclick="seekTrack(event)">
+    <div class="mp-fill" id="mpFill" style="width:0%"></div>
+  </div>
+  <span class="mp-time" id="mpTimeRight">0:00</span>
+  <button class="play-btn" onclick="closeMiniPlayer()" style="width:28px;height:28px;background:none;color:var(--text-muted)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+  </button>
+</div>
+
+<!-- FOOTER -->
+<div class="footer" style="margin-bottom:56px">
+  <div class="footer-left">
+    <span class="footer-text">&copy; 2026 HITX. All rights reserved.</span>
+    <a href="#" class="footer-link">Terms</a>
+    <a href="#" class="footer-link">Privacy</a>
+    <a href="#" class="footer-link">API</a>
+    <a href="#" class="footer-link">Help</a>
+  </div>
+  <div class="powered-by">Powered by <a href="https://stemsmiths.ai">Stemsmiths</a></div>
+</div>
+
+<script>
+// ── SONG DATA ────────────────────────────────────────────
+const songs = [
+  { title: "Midnight Protocol", artist: "AURA", genre: "Electronic", genreClass: "electronic", publisher: "Nova Sound Group", social: 9, distClass: "A", distLabel: "All Intl.", score: 94, price: 12500, change: 8.4, volume: 342, copyright: "registered", action: "buy", art: "🌌", pubAvail: 100 },
+  { title: "Goldmine", artist: "Jax Rivers", genre: "Hip-Hop", genreClass: "hiphop", publisher: "StreetWave Records", social: 8, distClass: "A", distLabel: "All Intl.", score: 91, price: 8750, change: 12.1, volume: 287, copyright: "registered", action: "buy", art: "💰", pubAvail: 50 },
+  { title: "Whiskey Sunset", artist: "Callie Rae", genre: "Country", genreClass: "country", publisher: "Backroad Publishing", social: 9, distClass: "A", distLabel: "All Intl.", score: 89, price: 15200, change: 5.7, volume: 198, copyright: "registered", action: "buy", art: "🥃", pubAvail: 75 },
+  { title: "Dopamine Rush", artist: "PRXZM", genre: "Pop", genreClass: "pop", publisher: "Indie", social: 7, distClass: "B", distLabel: "Domestic", score: 86, price: 4200, change: 15.3, volume: 521, copyright: "registered", action: "buy", art: "⚡", pubAvail: 100 },
+  { title: "Velvet", artist: "Sade Moon", genre: "R&B", genreClass: "rnb", publisher: "Silk & Sound", social: 8, distClass: "A", distLabel: "All Intl.", score: 84, price: 9800, change: 3.2, volume: 156, copyright: "registered", action: "buy", art: "🌙", pubAvail: 60 },
+  { title: "Neon Highways", artist: "The Midnight Signal", genre: "Electronic", genreClass: "electronic", publisher: "RetroWave Collective", social: 6, distClass: "B", distLabel: "Domestic", score: 83, price: 3400, change: -2.1, volume: 445, copyright: "registered", action: "bid", art: "🛣️", pubAvail: 40 },
+  { title: "Paper Crown", artist: "Ellis Park", genre: "Indie", genreClass: "indie", publisher: "Indie", social: 5, distClass: "B", distLabel: "Domestic", score: 79, price: 2100, change: 22.6, volume: 312, copyright: "registered", action: "bid", art: "👑", pubAvail: 100 },
+  { title: "Fuego Lento", artist: "Camilo Vega", genre: "Latin", genreClass: "latin", publisher: "Ritmo Global", social: 8, distClass: "A", distLabel: "All Intl.", score: 78, price: 6700, change: 7.8, volume: 189, copyright: "registered", action: "buy", art: "🔥", pubAvail: 80 },
+  { title: "Break the Algorithm", artist: "CODEC", genre: "Hip-Hop", genreClass: "hiphop", publisher: "Indie", social: 6, distClass: "B", distLabel: "Domestic", score: 76, price: 2800, change: -4.5, volume: 234, copyright: "registered", action: "bid", art: "🤖", pubAvail: 100 },
+  { title: "Saturday Morning", artist: "Daisy Bloom", genre: "Pop", genreClass: "pop", publisher: "Petal Records", social: 7, distClass: "B", distLabel: "Domestic", score: 74, price: 3100, change: 1.8, volume: 167, copyright: "registered", action: "buy", art: "☀️", pubAvail: 25 },
+  { title: "Thunderstruck Hearts", artist: "The Iron Saints", genre: "Rock", genreClass: "rock", publisher: "Anvil Music", social: 5, distClass: "B", distLabel: "Domestic", score: 72, price: 2400, change: -1.3, volume: 143, copyright: "registered", action: "bid", art: "⚡", pubAvail: 50 },
+  { title: "Dirty South Lemonade", artist: "K-Smooth", genre: "Hip-Hop", genreClass: "hiphop", publisher: "BounceHouse Music", social: 7, distClass: "B", distLabel: "Domestic", score: 70, price: 3600, change: 9.4, volume: 278, copyright: "registered", action: "buy", art: "🍋", pubAvail: 100 },
+  { title: "Ghost in the Garden", artist: "Luma", genre: "Pop", genreClass: "pop", publisher: "Indie", social: 4, distClass: "C", distLabel: "<10 Ch.", score: 65, price: 1200, change: -6.7, volume: 89, copyright: "pending", action: "bid", art: "👻", pubAvail: 100 },
+  { title: "Backroads & Bonfires", artist: "Tucker Hayes", genre: "Country", genreClass: "country", publisher: "Red Dirt Publishing", social: 6, distClass: "B", distLabel: "Domestic", score: 63, price: 2900, change: 4.1, volume: 134, copyright: "registered", action: "buy", art: "🏕️", pubAvail: 35 },
+  { title: "Crystal Clear", artist: "Yuki", genre: "Electronic", genreClass: "electronic", publisher: "Indie", social: 3, distClass: "C", distLabel: "<10 Ch.", score: 58, price: 800, change: 31.2, volume: 567, copyright: "pending", action: "bid", art: "💎", pubAvail: 100 },
+  { title: "Parallel Lives", artist: "Nova Drift", genre: "Rock", genreClass: "rock", publisher: "Indie", social: 4, distClass: "C", distLabel: "<10 Ch.", score: 55, price: 950, change: -3.8, volume: 76, copyright: "registered", action: "bid", art: "🔀", pubAvail: 100 },
+  { title: "Silk Tongue", artist: "Maren Keys", genre: "R&B", genreClass: "rnb", publisher: "Indie", social: 5, distClass: "B", distLabel: "Domestic", score: 52, price: 1800, change: 2.4, volume: 112, copyright: "pending", action: "bid", art: "🎤", pubAvail: 70 },
+  { title: "Blue Collar Anthem", artist: "Dustin Cole", genre: "Country", genreClass: "country", publisher: "Indie", social: 3, distClass: "D", distLabel: "None", score: 41, price: 450, change: -8.2, volume: 34, copyright: "pending", action: "bid", art: "🔨", pubAvail: 100 },
+  { title: "404 Not Found", artist: "glitch.wav", genre: "Hip-Hop", genreClass: "hiphop", publisher: "Indie", social: 2, distClass: "D", distLabel: "None", score: 34, price: 275, change: 45.8, volume: 892, copyright: "pending", action: "bid", art: "💀", pubAvail: 100 },
+  { title: "First Light", artist: "Unnamed", genre: "Pop", genreClass: "pop", publisher: "Indie", social: 1, distClass: "D", distLabel: "None", score: 18, price: 120, change: -12.4, volume: 12, copyright: "pending", action: "bid", art: "🌅", pubAvail: 100 },
+];
+
+// ── SPARKLINE GENERATOR ──────────────────────────────────
+function generateSparkline(change, idx) {
+  const points = [];
+  let val = 50;
+  const trend = change > 0 ? 1 : -1;
+  for (let i = 0; i < 14; i++) {
+    val += (Math.random() - 0.45) * 8 * trend;
+    val = Math.max(5, Math.min(95, val));
+    points.push(val);
+  }
+  // Ensure end reflects trend
+  if (change > 0) points[13] = Math.max(points[13], 65);
+  else points[13] = Math.min(points[13], 35);
+
+  const w = 80, h = 30;
+  const xStep = w / (points.length - 1);
+  const pathPoints = points.map((p, i) => `${i * xStep},${h - (p / 100) * h}`);
+  const color = change >= 0 ? 'var(--green)' : 'var(--red)';
+  const fillColor = change >= 0 ? 'rgba(16,185,129,0.1)' : 'rgba(239,68,68,0.1)';
+
+  return `<svg class="sparkline" viewBox="0 0 ${w} ${h}">
+    <defs><linearGradient id="sfill${idx}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="${fillColor.replace('0.1','0.3')}"/>
+      <stop offset="100%" stop-color="${fillColor.replace('0.1','0')}"/>
+    </linearGradient></defs>
+    <polyline points="${pathPoints.join(' ')}" fill="none" stroke="${color}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon points="${pathPoints.join(' ')} ${w},${h} 0,${h}" fill="url(#sfill${idx})" opacity="0.5"/>
+  </svg>`;
+}
+
+// ── SOCIAL GAUGE ─────────────────────────────────────────
+function renderSocialGauge(val) {
+  let bars = '';
+  const heights = [6, 8, 10, 12, 14, 16, 14, 12, 10, 8];
+  for (let i = 0; i < 10; i++) {
+    const filled = i < val;
+    bars += `<div class="social-bar ${filled ? 'filled' : 'empty'}" style="height:${heights[i]}px"></div>`;
+  }
+  const color = val >= 7 ? 'var(--green)' : val >= 4 ? 'var(--amber)' : 'var(--red)';
+  return `<div class="social-gauge">
+    <div class="social-bars">${bars}</div>
+    <span class="social-num" style="color:${color}">${val}/10</span>
+  </div>`;
+}
+
+// ── RENDER TABLE ─────────────────────────────────────────
+function renderTable(data) {
+  const tbody = document.getElementById('songTable');
+  tbody.innerHTML = data.map((s, i) => {
+    const scoreClass = s.score >= 75 ? 'score-high' : s.score >= 50 ? 'score-mid' : 'score-low';
+    const changeClass = s.change >= 0 ? 'up' : 'down';
+    const changeArrow = s.change >= 0 ? '&#9650;' : '&#9660;';
+    const classMap = { A: 'class-a', B: 'class-b', C: 'class-c', D: 'class-d' };
+
+    const slug = s.artist.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-+$/, '');
+    return `<tr data-idx="${i}" onclick="window.location.href='artist.html?id=${slug}'" style="cursor:pointer">
+      <td style="color:var(--text-muted);font-family:'JetBrains Mono',monospace;font-size:12px">${i + 1}</td>
+      <td>
+        <div class="song-cell">
+          <button class="play-btn" id="play-${i}" onclick="event.stopPropagation();playTrack(${i})" title="Preview">
+            <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="8,5 19,12 8,19"/></svg>
+          </button>
+          <div class="song-art" style="background:${getArtBg(s.genreClass)}">${s.art}</div>
+          <div class="song-info">
+            <div class="title">${s.title}</div>
+            <div class="artist">${s.artist}</div>
+          </div>
+        </div>
+      </td>
+      <td><span class="genre-tag genre-${s.genreClass}">${s.genre}</span></td>
+      <td><span class="publisher">${s.publisher}</span></td>
+      <td>${renderSocialGauge(s.social)}</td>
+      <td>
+        <span class="dist-class ${classMap[s.distClass]}">${s.distClass}</span>
+        <div class="dist-label">${s.distLabel}</div>
+      </td>
+      <td><div class="score-cell"><span class="score-badge ${scoreClass}">${s.score}</span></div></td>
+      <td>
+        <div style="display:flex;align-items:center;gap:6px">
+          <div style="width:50px;height:6px;background:var(--border);border-radius:3px;overflow:hidden">
+            <div style="width:${s.pubAvail}%;height:100%;background:${s.pubAvail===100?'var(--green)':s.pubAvail>=50?'var(--blue)':'var(--amber)'};border-radius:3px"></div>
+          </div>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;color:${s.pubAvail===100?'var(--green)':s.pubAvail>=50?'var(--blue)':'var(--amber)'}">${s.pubAvail}%</span>
+        </div>
+      </td>
+      <td><span class="price-cell">$${s.price.toLocaleString()}</span></td>
+      <td><span class="change-cell ${changeClass}">${changeArrow} ${Math.abs(s.change)}%</span></td>
+      <td>${generateSparkline(s.change, i)}</td>
+      <td><span class="volume-cell">${s.volume.toLocaleString()}</span></td>
+      <td><span class="copyright-badge copyright-${s.copyright}">${s.copyright === 'registered' ? '&#10003; Registered' : '&#9679; Pending'}</span></td>
+      <td><button class="btn-buy ${s.action}">${s.action === 'buy' ? 'Buy Now' : 'Place Bid'}</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function getArtBg(genre) {
+  const map = {
+    pop: 'linear-gradient(135deg, #7c3aed, #a855f7)',
+    hiphop: 'linear-gradient(135deg, #d97706, #f59e0b)',
+    country: 'linear-gradient(135deg, #c2410c, #ea580c)',
+    electronic: 'linear-gradient(135deg, #0891b2, #06b6d4)',
+    rnb: 'linear-gradient(135deg, #be185d, #ec4899)',
+    rock: 'linear-gradient(135deg, #b91c1c, #ef4444)',
+    indie: 'linear-gradient(135deg, #15803d, #22c55e)',
+    latin: 'linear-gradient(135deg, #c2410c, #fb923c)'
+  };
+  return map[genre] || map.pop;
+}
+
+// ── TICKER ───────────────────────────────────────────────
+function buildTicker() {
+  const tickerEl = document.getElementById('ticker');
+  const items = songs.map(s => {
+    const cls = s.change >= 0 ? 'up' : 'down';
+    const arrow = s.change >= 0 ? '&#9650;' : '&#9660;';
+    return `<div class="ticker-item">
+      <span class="name">${s.title}</span>
+      <span class="price">$${s.price.toLocaleString()}</span>
+      <span class="change ${cls}">${arrow} ${Math.abs(s.change)}%</span>
+    </div>`;
+  }).join('');
+  tickerEl.innerHTML = items + items; // duplicate for seamless loop
+}
+
+// ── LIVE PRICE SIMULATION ────────────────────────────────
+function simulatePriceUpdates() {
+  setInterval(() => {
+    const idx = Math.floor(Math.random() * songs.length);
+    const s = songs[idx];
+    const delta = (Math.random() - 0.45) * s.price * 0.02;
+    s.price = Math.max(50, Math.round(s.price + delta));
+    s.change = +(s.change + (Math.random() - 0.48) * 0.5).toFixed(1);
+
+    const row = document.querySelector(`tr[data-idx="${idx}"]`);
+    if (row) {
+      const priceCell = row.querySelector('.price-cell');
+      const changeCell = row.querySelector('.change-cell');
+      if (priceCell) priceCell.textContent = '$' + s.price.toLocaleString();
+      if (changeCell) {
+        const cls = s.change >= 0 ? 'up' : 'down';
+        const arrow = s.change >= 0 ? '\u25B2' : '\u25BC';
+        changeCell.className = `change-cell ${cls}`;
+        changeCell.innerHTML = `${arrow} ${Math.abs(s.change)}%`;
+      }
+      row.classList.remove('flash-green', 'flash-red');
+      void row.offsetWidth;
+      row.classList.add(delta >= 0 ? 'flash-green' : 'flash-red');
+    }
+  }, 2000);
+}
+
+// ── FILTERS ──────────────────────────────────────────────
+let activeGenre = 'All';
+let activeClass = 'All';
+
+function getFilteredSongs() {
+  return songs.filter(s => {
+    if (activeGenre !== 'All' && s.genre !== activeGenre) return false;
+    if (activeClass !== 'All' && s.distClass !== activeClass) return false;
+    return true;
+  });
+}
+
+function filterGenre(genre) {
+  activeGenre = genre;
+  renderTable(getFilteredSongs());
+  updatePageInfo();
+}
+
+function filterClass(cls) {
+  activeClass = cls;
+  renderTable(getFilteredSongs());
+  updatePageInfo();
+}
+
+function updatePageInfo() {
+  const filtered = getFilteredSongs();
+  const info = document.querySelector('.page-info');
+  if (info) info.textContent = `Showing 1-${filtered.length} of ${filtered.length} listings${activeGenre !== 'All' || activeClass !== 'All' ? ' (filtered)' : ''}`;
+}
+
+// ── SORT ─────────────────────────────────────────────────
+function sortTable(key) {
+  const [field, dir] = key.split('-');
+  const filtered = getFilteredSongs();
+  const sorted = [...filtered].sort((a, b) => {
+    let va, vb;
+    switch(field) {
+      case 'score': va = a.score; vb = b.score; break;
+      case 'price': va = a.price; vb = b.price; break;
+      case 'change': va = a.change; vb = b.change; break;
+      case 'social': va = a.social; vb = b.social; break;
+      case 'volume': va = a.volume; vb = b.volume; break;
+      default: va = a.score; vb = b.score;
+    }
+    return dir === 'desc' ? vb - va : va - vb;
+  });
+  renderTable(sorted);
+}
+
+// ── AUDIO PLAYER (DEMO) ──────────────────────────────────
+// Generates unique demo tones per song using Web Audio API
+let audioCtx = null;
+let currentSource = null;
+let currentTrackIdx = -1;
+let isPlaying = false;
+let playStartTime = 0;
+let trackDuration = 30; // 30 sec preview
+let animFrame = null;
+
+// Each song gets a unique chord/scale based on genre
+const genreNotes = {
+  electronic: [261.6, 329.6, 392.0, 523.3],  // C major
+  hiphop: [220.0, 261.6, 329.6, 440.0],       // A minor
+  country: [293.7, 370.0, 440.0, 587.3],       // D major
+  pop: [329.6, 392.0, 493.9, 659.3],           // E major
+  rnb: [277.2, 349.2, 415.3, 554.4],           // C# minor
+  rock: [246.9, 311.1, 370.0, 493.9],          // B minor
+  indie: [349.2, 440.0, 523.3, 698.5],         // F major
+  latin: [330.0, 392.0, 466.2, 622.3]          // E minor
+};
+
+function createDemoAudio(song, idx) {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  const notes = genreNotes[song.genreClass] || genreNotes.pop;
+  const master = audioCtx.createGain();
+  master.gain.value = 0.15;
+  master.connect(audioCtx.destination);
+
+  // Create a simple arpeggiated pattern
+  const now = audioCtx.currentTime;
+  for (let bar = 0; bar < 8; bar++) {
+    notes.forEach((freq, ni) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = bar % 2 === 0 ? 'sine' : 'triangle';
+      osc.frequency.value = freq * (1 + idx * 0.01); // slight detune per song
+      gain.gain.setValueAtTime(0, now + bar * 3.75 + ni * 0.5);
+      gain.gain.linearRampToValueAtTime(0.3, now + bar * 3.75 + ni * 0.5 + 0.05);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + bar * 3.75 + ni * 0.5 + 1.5);
+      osc.connect(gain);
+      gain.connect(master);
+      osc.start(now + bar * 3.75 + ni * 0.5);
+      osc.stop(now + bar * 3.75 + ni * 0.5 + 2);
+    });
+  }
+  return { master, startTime: now };
+}
+
+function playTrack(idx) {
+  // If same track, toggle pause/play
+  if (currentTrackIdx === idx && isPlaying) {
+    stopCurrentTrack();
+    return;
+  }
+
+  // Stop previous
+  stopCurrentTrack();
+
+  const song = songs[idx];
+  currentTrackIdx = idx;
+  isPlaying = true;
+
+  // Start audio
+  const audio = createDemoAudio(song, idx);
+  currentSource = audio.master;
+  playStartTime = audioCtx.currentTime;
+
+  // Update UI (desktop + mobile)
+  ['play-','mplay-'].forEach(prefix => {
+    const btn = document.getElementById(prefix + idx);
+    if (btn) {
+      btn.classList.add('playing');
+      btn.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>';
+    }
+  });
+
+  // Show mini player
+  const mp = document.getElementById('miniPlayer');
+  mp.classList.add('show');
+  document.getElementById('mpTitle').textContent = song.title;
+  document.getElementById('mpArtist').textContent = song.artist;
+  document.getElementById('mpIcon').innerHTML = '<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>';
+
+  // Progress animation
+  updateProgress();
+
+  // Auto-stop after 30s
+  setTimeout(() => {
+    if (currentTrackIdx === idx) stopCurrentTrack();
+  }, trackDuration * 1000);
+}
+
+function updateProgress() {
+  if (!isPlaying) return;
+  const elapsed = audioCtx.currentTime - playStartTime;
+  const pct = Math.min((elapsed / trackDuration) * 100, 100);
+  document.getElementById('mpFill').style.width = pct + '%';
+  document.getElementById('mpTimeLeft').textContent = formatTime(elapsed);
+  document.getElementById('mpTimeRight').textContent = formatTime(trackDuration - elapsed);
+  if (pct < 100) animFrame = requestAnimationFrame(updateProgress);
+}
+
+function formatTime(s) {
+  const m = Math.floor(s / 60);
+  const sec = Math.floor(s % 60);
+  return m + ':' + String(sec).padStart(2, '0');
+}
+
+function stopCurrentTrack() {
+  isPlaying = false;
+  if (animFrame) cancelAnimationFrame(animFrame);
+
+  // Fade out current audio
+  if (currentSource && audioCtx) {
+    currentSource.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.1);
+  }
+
+  // Reset play buttons (desktop + mobile)
+  ['play-','mplay-'].forEach(prefix => {
+    const btn = document.getElementById(prefix + currentTrackIdx);
+    if (btn) {
+      btn.classList.remove('playing');
+      btn.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><polygon points="8,5 19,12 8,19"/></svg>';
+    }
+  });
+
+  // Update mini player
+  document.getElementById('mpIcon').innerHTML = '<polygon points="8,5 19,12 8,19"/>';
+}
+
+function toggleMiniPlayer() {
+  if (isPlaying) {
+    stopCurrentTrack();
+  } else if (currentTrackIdx >= 0) {
+    playTrack(currentTrackIdx);
+  }
+}
+
+function closeMiniPlayer() {
+  stopCurrentTrack();
+  document.getElementById('miniPlayer').classList.remove('show');
+  currentTrackIdx = -1;
+}
+
+function seekTrack(e) {
+  // For demo, just visual feedback
+  const bar = e.currentTarget;
+  const rect = bar.getBoundingClientRect();
+  const pct = ((e.clientX - rect.left) / rect.width) * 100;
+  document.getElementById('mpFill').style.width = pct + '%';
+}
+
+// ── MOBILE CARDS ─────────────────────────────────────────
+function renderMobileCards(data) {
+  const el = document.getElementById('mobileCards');
+  if (!el) return;
+  el.innerHTML = data.map((s, i) => {
+    const changeClass = s.change >= 0 ? 'color:var(--green)' : 'color:var(--red)';
+    const arrow = s.change >= 0 ? '▲' : '▼';
+    const scoreColor = s.score >= 75 ? 'var(--green)' : s.score >= 50 ? 'var(--amber)' : 'var(--red)';
+    const scoreBg = s.score >= 75 ? 'var(--green-bg)' : s.score >= 50 ? 'var(--amber-bg)' : 'var(--red-bg)';
+    const slug = s.artist.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-+$/, '');
+    return `<div class="m-card" onclick="window.location.href='artist.html?id=${slug}'">
+      <button class="m-play" id="mplay-${i}" onclick="event.stopPropagation();playTrack(${i})">
+        <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="8,5 19,12 8,19"/></svg>
+      </button>
+      <div class="m-art" style="background:${getArtBg(s.genreClass)}">${s.art}</div>
+      <div class="m-info">
+        <div class="m-title">${s.title}</div>
+        <div class="m-artist">${s.artist}</div>
+      </div>
+      <div class="m-right">
+        <div class="m-price">$${s.price.toLocaleString()}</div>
+        <div class="m-change" style="${changeClass}">${arrow} ${Math.abs(s.change)}%</div>
+        <div class="m-score" style="background:${scoreBg};color:${scoreColor}">${s.score}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── INIT ─────────────────────────────────────────────────
+buildTicker();
+renderTable(songs);
+renderMobileCards(songs);
+simulatePriceUpdates();
+</script>
+</body>
+</html>
